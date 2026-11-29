@@ -1,0 +1,24 @@
+#pragma once
+
+#include <QString>
+#include <QWidget>
+
+#include "Model.h"
+
+class QWidget;
+
+namespace Dialogs {
+
+bool transaction(QWidget *parent, const Transaction *edit = nullptr,
+                 TxType preset = TxType::Expense);
+bool account(QWidget *parent, const Account *edit = nullptr);
+bool category(QWidget *parent, const Category *edit = nullptr,
+              TxType preset = TxType::Expense);
+bool tag(QWidget *parent, const Tag *edit = nullptr);
+bool templateEdit(QWidget *parent, const Template *edit = nullptr);
+bool scheduled(QWidget *parent, const Scheduled *edit = nullptr);
+bool rate(QWidget *parent, const QString &code);
+bool confirm(QWidget *parent, const QString &title, const QString &text,
+             const QString &acceptText = QStringLiteral("删除"), bool danger = true);
+
+} // namespace Dialogs

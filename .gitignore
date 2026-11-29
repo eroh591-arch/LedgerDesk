@@ -1,0 +1,9 @@
+# 构建产物与打包体积不入源码库（可执行程序随作业附件提交）
+dist/
+build/
+*.user
+CMakeLists.txt.user
+dev-shots/
+*.tmp
+Thumbs.db
+desktop.ini
