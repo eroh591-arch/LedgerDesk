@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Budget.h"
+
 #include <QColor>
 #include <QDate>
 #include <QDateTime>
@@ -83,8 +85,6 @@ struct CurrencyInfo {
     double rate = 1.0;
 };
 
-using DateRange = QPair<QDateTime, QDateTime>;
-
 class Store : public QObject
 {
     Q_OBJECT
@@ -145,6 +145,13 @@ public:
     void removeScheduled(int id);
     bool runScheduled(int id);
 
+    // ---- 预算管理（组合：账本持有预算管理器，预算独立持久化）----
+    BudgetManager &budgets() { return budgetManager_; }
+    const BudgetManager &budgets() const { return budgetManager_; }
+    int addBudget(Budget b);
+    bool updateBudget(const Budget &b);
+    void removeBudget(int id);
+
     // ---- aggregates ----
     double totalAssets() const;
     double totalLiabilities() const;
@@ -193,6 +200,7 @@ private:
     QList<Template> templates_;
     QList<Scheduled> scheduled_;
     QList<CurrencyInfo> currencies_;
+    BudgetManager budgetManager_;  // v2.0：预算业务由独立类承担，Store 只做编排
     int nextAccountId_ = 1;
     int nextCategoryId_ = 1;
     int nextTagId_ = 1;

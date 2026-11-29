@@ -1,0 +1,75 @@
+window: 1200x780 dpr=1.5
+card 924x94 min=669x94 hint=669x94 at 248,92
+card 285x58 min=207x50 hint=207x50 at 268,110
+card 286x58 min=207x50 hint=207x50 at 567,110
+card 285x58 min=187x50 hint=187x50 at 867,110
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=116
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=123
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=2
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=313
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=236
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=5
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+label "LedgerDesk" px=16 h=21 hint=21 minHint=21 fm=20 at 18
+label "个人记账台" px=11 h=14 hint=14 minHint=14 fm=14 at 41
+label "本地数据 · 版本 2.0.0" px=11 h=14 hint=14 minHint=14 fm=14 at 750
+label "交易标签" px=24 h=31 hint=31 minHint=31 fm=30 at 22
+label "比分类更细的标记，比如「报销」「旅行」" px=13 h=17 hint=17 minHint=17 fm=16 at 57
+label "" px=13 h=11 hint=16 minHint=16 fm=16 at 133
+label "必要支出" px=13 h=26 hint=17 minHint=17 fm=16 at 126
+label "53 笔" px=12 h=26 hint=16 minHint=16 fm=15 at 126
+label "" px=13 h=11 hint=16 minHint=16 fm=16 at 133
+label "品质生活" px=13 h=26 hint=17 minHint=17 fm=16 at 126
+label "15 笔" px=12 h=26 hint=16 minHint=16 fm=15 at 126
+label "" px=13 h=11 hint=16 minHint=16 fm=16 at 133
+label "待报销" px=13 h=26 hint=17 minHint=17 fm=16 at 126
+label "0 笔" px=12 h=26 hint=16 minHint=16 fm=15 at 126

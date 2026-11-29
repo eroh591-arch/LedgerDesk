@@ -17,6 +17,8 @@ class QVBoxLayout;
 class DonutChart;
 class SegmentedControl;
 class TrendChart;
+class DataExporter;
+struct ExportFilter;
 
 // ---------------------------------------------------------------------------
 // 交易详情
@@ -41,6 +43,11 @@ private:
     void editSelected();
     void deleteSelected();
     void showMenu(const QPoint &pos);
+    // v2.0 数据导出：两个槽构造不同派生导出器，共用 runExport 一个入口。
+    void exportCsv();
+    void exportJson();
+    ExportFilter currentExportFilter() const;
+    void runExport(DataExporter &exporter);
 
     QLineEdit *search_ = nullptr;
     QComboBox *typeFilter_ = nullptr;

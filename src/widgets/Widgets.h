@@ -204,6 +204,27 @@ private:
 };
 
 // ---------------------------------------------------------------------------
+// 预算执行进度条（v2.0）：轨道 + 阈值刻度 + 按状态着色的填充。
+// 超支时填充封顶铺满整条轨道（比例本身可以 >100%，用数字表达）。
+// ---------------------------------------------------------------------------
+class BudgetBar : public QWidget
+{
+    Q_OBJECT
+public:
+    explicit BudgetBar(QWidget *parent = nullptr);
+    void setProgress(double ratio, double threshold, BudgetStatus status);
+    QSize sizeHint() const override;
+
+protected:
+    void paintEvent(QPaintEvent *e) override;
+
+private:
+    double ratio_ = 0.0;
+    double threshold_ = 0.8;
+    BudgetStatus status_ = BudgetStatus::Idle;
+};
+
+// ---------------------------------------------------------------------------
 // Small factory helpers shared by every page.
 // ---------------------------------------------------------------------------
 QLabel *makeLabel(const QString &text, int px, const QColor &color = Theme::Text,

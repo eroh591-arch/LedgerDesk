@@ -1,0 +1,86 @@
+window: 1200x780 dpr=1.5
+card 307x159 min=233x159 hint=233x159 at 242,84
+card 615x159 min=388x107 hint=388x107 at 563,84
+card 221x159 min=146x148 hint=146x148 at 242,257
+card 222x159 min=146x148 hint=146x148 at 477,257
+card 221x159 min=146x148 hint=146x148 at 242,430
+card 222x159 min=158x148 hint=158x148 at 477,430
+card 465x332 min=364x332 hint=364x332 at 713,257
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=116
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=123
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=2
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=313
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=236
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=5
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+label "LedgerDesk" px=16 h=21 hint=21 minHint=21 fm=20 at 18
+label "个人记账台" px=11 h=14 hint=14 minHint=14 fm=14 at 41
+label "本地数据 · 版本 2.0.0" px=11 h=14 hint=14 minHint=14 fm=14 at 750
+label "概览" px=24 h=31 hint=31 minHint=31 fm=30 at 18
+label "掌握你的收支节奏与资产状况" px=13 h=17 hint=17 minHint=17 fm=16 at 53
+label "十一月 · 支出" px=14 h=26 hint=18 minHint=18 fm=18 at 98
+label "当月收入" px=12 h=19 hint=16 minHint=16 fm=15 at 176
+label "资产概要" px=14 h=18 hint=18 minHint=18 fm=18 at 96
+label "您已经记录了 3 个账户" px=11 h=14 hint=14 minHint=14 fm=14 at 118
+label "总资产" px=10 h=13 hint=13 minHint=13 fm=13 at 142
+label "总负债" px=10 h=13 hint=13 minHint=13 fm=13 at 142
+label "净资产" px=10 h=13 hint=13 minHint=13 fm=13 at 142
+label "今天" px=14 h=38 hint=18 minHint=18 fm=18 at 269
+label "2026年11月30日" px=11 h=14 hint=14 minHint=14 fm=14 at 390
+label "本周" px=14 h=38 hint=18 minHint=18 fm=18 at 269
+label "11月29日 - 12月5日" px=11 h=14 hint=14 minHint=14 fm=14 at 390
+label "本月" px=14 h=38 hint=18 minHint=18 fm=18 at 442
+label "11月1日 - 30日" px=11 h=14 hint=14 minHint=14 fm=14 at 563
+label "今年" px=14 h=38 hint=18 minHint=18 fm=18 at 442
+label "1月1日 - 12月31日" px=11 h=14 hint=14 minHint=14 fm=14 at 563
+label "收入与支出趋势" px=15 h=20 hint=20 minHint=20 fm=19 at 277
+label "最近 12 个月" px=12 h=16 hint=16 minHint=16 fm=15 at 299

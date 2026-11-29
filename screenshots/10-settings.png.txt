@@ -1,0 +1,71 @@
+window: 1200x780 dpr=1.5
+card 924x293 min=610x293 hint=610x293 at 248,92
+card 924x172 min=600x172 hint=600x172 at 248,403
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=116
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=2
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=313
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=236
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=5
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+label "LedgerDesk" px=16 h=21 hint=21 minHint=21 fm=20 at 18
+label "个人记账台" px=11 h=14 hint=14 minHint=14 fm=14 at 41
+label "本地数据 · 版本 2.0.0" px=11 h=14 hint=14 minHint=14 fm=14 at 750
+label "设置" px=24 h=31 hint=31 minHint=31 fm=30 at 22
+label "调整外观色调，管理本地数据" px=13 h=17 hint=17 minHint=17 fm=16 at 57
+label "背景色调" px=15 h=20 hint=20 minHint=20 fm=19 at 110
+label "沙金 · #F0E7D6" px=12 h=20 hint=16 minHint=16 fm=15 at 110
+label "选一个底色，整个界面的画布、侧栏与对话框会一起变" px=12 h=16 hint=16 minHint=16 fm=15 at 140
+label "数据管理" px=15 h=20 hint=20 minHint=20 fm=19 at 421
+label "清空操作只删除交易流水，账户、分类、标签、模板与" px=12 h=16 hint=16 minHint=16 fm=15 at 451
+label "当前共 122 笔交易记录" px=13 h=38 hint=17 minHint=17 fm=16 at 477
+label "C:/Users/Administrator/A" px=11 h=32 hint=14 minHint=14 fm=14 at 525

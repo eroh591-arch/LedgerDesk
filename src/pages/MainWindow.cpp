@@ -1,5 +1,6 @@
 #include "MainWindow.h"
 
+#include "BudgetPage.h"
 #include "DashboardPage.h"
 #include "Icons.h"
 #include "Pages.h"
@@ -51,6 +52,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
     auto *transactions = new TransactionsPage;
     transactions_ = transactions;
     auto *statistics = new StatisticsPage;
+    auto *budgets = new BudgetPage;
     auto *accounts = new AccountsPage;
     auto *categories = new CategoriesPage;
     auto *tags = new TagsPage;
@@ -61,7 +63,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
     auto *about = new AboutPage;
 
     stack_ = new QStackedWidget;
-    for (QWidget *p : QList<QWidget *>{dashboard, transactions, statistics, accounts,
+    for (QWidget *p : QList<QWidget *>{dashboard, transactions, statistics, budgets, accounts,
                                        categories, tags, templates, scheduled, settings,
                                        rates, about})
         stack_->addWidget(p);
@@ -75,6 +77,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
         {"交易数据", Icons::Kind::Home, "概览"},
         {nullptr, Icons::Kind::List, "交易详情"},
         {nullptr, Icons::Kind::Pie, "统计分析"},
+        {nullptr, Icons::Kind::BarChart, "预算管理"},
         {"基础数据", Icons::Kind::Wallet, "账户"},
         {nullptr, Icons::Kind::Grid, "交易分类"},
         {nullptr, Icons::Kind::Tag, "交易标签"},
@@ -104,7 +107,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
     }
 
     side->addStretch();
-    auto *footer = makeLabel(QStringLiteral("本地数据 · 版本 1.0.0"), 11, Theme::TextFaint);
+    auto *footer = makeLabel(QStringLiteral("本地数据 · 版本 2.0.0"), 11, Theme::TextFaint);
     footer->setContentsMargins(10, 0, 0, 0);
     side->addWidget(footer);
 
@@ -113,7 +116,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
     setCentralWidget(root);
 
     // 记下侧栏里除导航按钮之外的固定占用（品牌 + 三个分段标题 + 页脚 + 各层间距），
-    // resizeEvent 里据此给 11 个导航按钮分配剩余高度。
+    // resizeEvent 里据此给 12 个导航按钮分配剩余高度。
     navFixed_ = side->sizeHint().height() - nav_.size() * 46;
 
     connect(dashboard, &DashboardPage::addTransactionRequested, this,
@@ -206,7 +209,7 @@ void MainWindow::resizeEvent(QResizeEvent *e)
     QMainWindow::resizeEvent(e);
     if (!sidebar_ || nav_.isEmpty())
         return;
-    // 侧栏里品牌、分段标题、页脚都是固定高度，剩下的分给 11 个导航按钮，
+    // 侧栏里品牌、分段标题、页脚都是固定高度，剩下的分给 12 个导航按钮，
     // 这样在 1080p 以下的屏幕上也能整栏放下、且不挤压品牌区。
     const int fixed = navFixed_ > 0 ? navFixed_ : 225;
     const int h = qBound(30, (height() - fixed) / nav_.size(), 46);

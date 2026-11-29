@@ -702,6 +702,80 @@ bool Dialogs::scheduled(QWidget *parent, const Scheduled *edit)
 }
 
 // ---------------------------------------------------------------------------
+// 预算（v2.0）
+// ---------------------------------------------------------------------------
+bool Dialogs::budget(QWidget *parent, const Budget *edit)
+{
+    Store *store = Store::instance();
+    QDialog dlg(parent);
+    auto *v = shell(dlg, edit ? QStringLiteral("编辑预算") : QStringLiteral("添加预算"),
+                    QStringLiteral("限额按显示货币输入，保存时换算回美元基准"), 460);
+
+    auto *nameEdit = lineInput(QStringLiteral("比如：餐饮月度预算"));
+    nameEdit->setText(edit ? edit->name : QString());
+    addField(v, QStringLiteral("预算名称"), nameEdit);
+
+    auto *scopeCombo = comboInput();
+    scopeCombo->addItem(QStringLiteral("总预算（全部支出）"), 0);
+    for (const auto &cat : store->categoriesOf(TxType::Expense))
+        scopeCombo->addItem(QStringLiteral("分类 · ") + cat.name, cat.id);
+    if (edit) {
+        const int idx = scopeCombo->findData(edit->categoryId);
+        if (idx >= 0)
+            scopeCombo->setCurrentIndex(idx);
+    }
+    addField(v, QStringLiteral("预算范围"), scopeCombo);
+
+    auto *limitSpin = moneyInput();
+    limitSpin->setPrefix(Theme::symbol() + QStringLiteral(" "));
+    // 界面显示货币 ↔ USD 基准的换算只在这一处做。
+    limitSpin->setValue(edit ? Theme::toDisplay(edit->limit) : 0.0);
+    addField(v, QStringLiteral("月度限额"), limitSpin);
+
+    auto *enabled = new QCheckBox(QStringLiteral("启用这条预算（停用后不参与统计与预警）"));
+    enabled->setChecked(edit ? edit->enabled : true);
+    v->addWidget(enabled);
+
+    auto *error = new QLabel;
+    footer(dlg, v, error, [&]() {
+        if (nameEdit->text().trimmed().isEmpty()) {
+            error->setText(QStringLiteral("请输入预算名称"));
+            error->show();
+            return false;
+        }
+        if (limitSpin->value() <= 0.0) {
+            error->setText(QStringLiteral("限额必须大于 0"));
+            error->show();
+            return false;
+        }
+        const int catId = scopeCombo->currentData().toInt();
+        if (store->budgets().conflicts(catId, edit ? edit->id : 0)) {
+            error->setText(QStringLiteral("该范围已有一条预算（含停用的），请编辑那一条"));
+            error->show();
+            return false;
+        }
+        error->hide();
+        return true;
+    });
+
+    if (dlg.exec() != QDialog::Accepted)
+        return false;
+
+    Budget b = edit ? *edit : Budget();
+    b.name = nameEdit->text().trimmed();
+    b.categoryId = scopeCombo->currentData().toInt();
+    b.limit = limitSpin->value() / Theme::displayRate();   // 显示货币 → USD
+    b.enabled = enabled->isChecked();
+    if (!b.created.isValid())
+        b.created = QDate::currentDate();
+    if (edit)
+        store->updateBudget(b);
+    else
+        store->addBudget(b);
+    return true;
+}
+
+// ---------------------------------------------------------------------------
 // 汇率
 // ---------------------------------------------------------------------------
 bool Dialogs::rate(QWidget *parent, const QString &code)

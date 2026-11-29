@@ -19,7 +19,7 @@ using DateRange = QPair<QDateTime, QDateTime>;
 //   * Budget 是一条预算记录（纯数据），限额 limit 与账本一致，以 USD 为基准存储；
 //   * BudgetManager 是业务规则类：负责预算的增删改查、执行进度计算、
 //     状态分级（正常 / 预警 / 超支）、月末线性外推预测，以及 JSON 序列化。
-//     它不依赖任何 UI，可以脱离界面做单元测试（见 tests/test_budget.cpp）。
+//     它不依赖任何 UI，可以脱离界面做单元测试（见 tests/test_main.cpp）。
 //   * 预算分两种范围：总预算（categoryId == 0，统计全部支出）与
 //     分类预算（categoryId > 0，只统计该分类的支出）。两种范围可并存，
 //     一笔支出会同时计入总预算和它所属的分类预算。

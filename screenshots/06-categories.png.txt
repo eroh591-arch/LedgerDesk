@@ -1,0 +1,105 @@
+window: 1200x780 dpr=1.5
+card 914x503 min=203x503 hint=203x503 at 248,92
+card 914x258 min=222x258 hint=222x258 at 248,613
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=116
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=123
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=2
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=313
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=236
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=5
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=1 max=119
+label "LedgerDesk" px=16 h=21 hint=21 minHint=21 fm=20 at 18
+label "个人记账台" px=11 h=14 hint=14 minHint=14 fm=14 at 41
+label "本地数据 · 版本 2.0.0" px=11 h=14 hint=14 minHint=14 fm=14 at 750
+label "交易分类" px=24 h=31 hint=31 minHint=31 fm=30 at 22
+label "为每一笔支出与收入归类，统计才有意义" px=13 h=17 hint=17 minHint=17 fm=16 at 57
+label "支出分类" px=15 h=20 hint=20 minHint=20 fm=19 at 108
+label "" px=13 h=11 hint=16 minHint=16 fm=16 at 156
+label "餐饮" px=13 h=48 hint=17 minHint=17 fm=16 at 138
+label "16 笔" px=12 h=48 hint=16 minHint=16 fm=15 at 138
+label "" px=13 h=11 hint=16 minHint=16 fm=16 at 205
+label "购物" px=13 h=48 hint=17 minHint=17 fm=16 at 187
+label "15 笔" px=12 h=48 hint=16 minHint=16 fm=15 at 187
+label "" px=13 h=11 hint=16 minHint=16 fm=16 at 254
+label "交通" px=13 h=48 hint=17 minHint=17 fm=16 at 236
+label "14 笔" px=12 h=48 hint=16 minHint=16 fm=15 at 236
+label "" px=13 h=11 hint=16 minHint=16 fm=16 at 303
+label "住房" px=13 h=48 hint=17 minHint=17 fm=16 at 285
+label "13 笔" px=12 h=48 hint=16 minHint=16 fm=15 at 285
+label "" px=13 h=11 hint=16 minHint=16 fm=16 at 352
+label "娱乐" px=13 h=48 hint=17 minHint=17 fm=16 at 334
+label "11 笔" px=12 h=48 hint=16 minHint=16 fm=15 at 334
+label "" px=13 h=11 hint=16 minHint=16 fm=16 at 401
+label "医疗" px=13 h=48 hint=17 minHint=17 fm=16 at 383
+label "2 笔" px=12 h=48 hint=16 minHint=16 fm=15 at 383
+label "" px=13 h=11 hint=16 minHint=16 fm=16 at 450
+label "教育" px=13 h=48 hint=17 minHint=17 fm=16 at 432
+label "0 笔" px=12 h=48 hint=16 minHint=16 fm=15 at 432
+label "" px=13 h=11 hint=16 minHint=16 fm=16 at 499
+label "通讯" px=13 h=48 hint=17 minHint=17 fm=16 at 481
+label "12 笔" px=12 h=48 hint=16 minHint=16 fm=15 at 481
+label "" px=13 h=11 hint=16 minHint=16 fm=16 at 548
+label "其他" px=13 h=48 hint=17 minHint=17 fm=16 at 530
+label "1 笔" px=12 h=48 hint=16 minHint=16 fm=15 at 530
+label "收入分类" px=15 h=20 hint=20 minHint=20 fm=19 at 629
+label "" px=13 h=11 hint=16 minHint=16 fm=16 at 677
+label "工资" px=13 h=48 hint=17 minHint=17 fm=16 at 659
+label "12 笔" px=12 h=48 hint=16 minHint=16 fm=15 at 659
+label "" px=13 h=11 hint=16 minHint=16 fm=16 at 726
+label "奖金" px=13 h=48 hint=17 minHint=17 fm=16 at 708
+label "1 笔" px=12 h=48 hint=16 minHint=16 fm=15 at 708
+label "" px=13 h=11 hint=16 minHint=16 fm=16 at 775
+label "理财收益" px=13 h=48 hint=17 minHint=17 fm=16 at 757
+label "3 笔" px=12 h=48 hint=16 minHint=16 fm=15 at 757
+label "" px=13 h=11 hint=16 minHint=16 fm=16 at 824
+label "其他收入" px=13 h=48 hint=17 minHint=17 fm=16 at 806
+label "0 笔" px=12 h=48 hint=16 minHint=16 fm=15 at 806

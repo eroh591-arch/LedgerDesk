@@ -1,6 +1,7 @@
 #include "Pages.h"
 
 #include "Dialogs.h"
+#include "Export.h"
 
 #include <QApplication>
 #include <QCheckBox>
@@ -8,6 +9,7 @@
 #include <QDate>
 #include <QDesktopServices>
 #include <QDoubleSpinBox>
+#include <QFileDialog>
 #include <QFileInfo>
 #include <QFrame>
 #include <QGridLayout>
@@ -261,8 +263,20 @@ TransactionsPage::TransactionsPage(QWidget *parent) : QWidget(parent)
 
     auto *add = makePrimaryButton(QStringLiteral("添加交易"), Icons::Kind::Plus);
     connect(add, &QPushButton::clicked, this, &TransactionsPage::addEntry);
+    // v2.0：把当前筛选结果交给导出器（CSV / JSON 两种格式，多态走同一入口）。
+    auto *actions = new QHBoxLayout;
+    actions->setSpacing(10);
+    auto *csvBtn = makeOutlineButton(QStringLiteral("导出 CSV"), Icons::Kind::Folder);
+    auto *jsonBtn = makeOutlineButton(QStringLiteral("导出 JSON"), Icons::Kind::Folder);
+    connect(csvBtn, &QPushButton::clicked, this, &TransactionsPage::exportCsv);
+    connect(jsonBtn, &QPushButton::clicked, this, &TransactionsPage::exportJson);
+    actions->addWidget(csvBtn);
+    actions->addWidget(jsonBtn);
+    actions->addWidget(add);
+    auto *actionWrap = new QWidget;
+    actionWrap->setLayout(actions);
     outer->addWidget(makePageHeader(QStringLiteral("交易详情"),
-                                    QStringLiteral("记录每一笔支出、收入与账户之间的转账"), add));
+                                    QStringLiteral("记录每一笔支出、收入与账户之间的转账"), actionWrap));
 
     auto *filterCard = new Card;
     filterCard->setPadding(16, 14, 16, 14);
@@ -532,6 +546,67 @@ void TransactionsPage::rebuild()
 }
 
 void TransactionsPage::updateSummary() { rebuild(); }
+
+// ---- v2.0 数据导出 ---------------------------------------------------------
+
+ExportFilter TransactionsPage::currentExportFilter() const
+{
+    // 与表格 rebuild() 同一套筛选口径：范围胶囊 > 月份下拉 > 不限时间。
+    ExportFilter f;
+    const QVariant typeVar = typeFilter_->currentData();
+    f.type = typeVar.isValid() ? typeVar.toInt() : -1;
+    const QVariant accountVar = accountFilter_->currentData();
+    f.accountId = accountVar.isValid() ? accountVar.toInt() : -1;
+    const QVariant categoryVar = categoryFilter_->currentData();
+    f.categoryId = categoryVar.isValid() ? categoryVar.toInt() : -1;
+    if (hasRange_) {
+        f.hasRange = true;
+        f.range = range_;
+    } else {
+        const QString month = monthFilter_->currentData().toString();
+        if (!month.isEmpty()) {
+            const QDate first = QDate::fromString(month + QStringLiteral("-01"),
+                                                QStringLiteral("yyyy-MM-dd"));
+            if (first.isValid()) {
+                f.hasRange = true;
+                f.range = Store::monthRange(first);
+            }
+        }
+    }
+    return f;
+}
+
+void TransactionsPage::exportCsv()
+{
+    CsvExporter exporter(currentExportFilter());
+    runExport(exporter);  // 基类引用调用，运行时走 CsvExporter::buildDocument
+}
+
+void TransactionsPage::exportJson()
+{
+    JsonExporter exporter(currentExportFilter());
+    runExport(exporter);
+}
+
+void TransactionsPage::runExport(DataExporter &exporter)
+{
+    const QString suffix = exporter.fileSuffix();
+    const QString suggested = QStringLiteral("LedgerDesk-%1.%2")
+                                  .arg(QDate::currentDate().toString(QStringLiteral("yyyyMMdd")),
+                                       suffix);
+    const QString path = QFileDialog::getSaveFileName(
+        this, QStringLiteral("导出为%1").arg(exporter.formatName()), suggested,
+        QStringLiteral("%1 (*.%2)").arg(exporter.formatName(), suffix));
+    if (path.isEmpty())
+        return;
+    const ExportResult r = exporter.exportToFile(path);
+    if (r.ok) {
+        QMessageBox::information(this, QStringLiteral("导出完成"),
+                                 QStringLiteral("已导出 %1 条记录到\n%2").arg(r.rows).arg(path));
+    } else {
+        QMessageBox::warning(this, QStringLiteral("导出失败"), r.error);
+    }
+}
 
 void TransactionsPage::addEntry()
 {
@@ -1566,7 +1641,7 @@ AboutPage::AboutPage(QWidget *parent) : QWidget(parent)
     auto *titles = new QVBoxLayout;
     titles->setSpacing(4);
     titles->addWidget(makeLabel(QStringLiteral("LedgerDesk"), 22, Theme::Text, QFont::Bold));
-    titles->addWidget(makeLabel(QStringLiteral("版本 1.0.0 · Qt 6.9.3 / C++17"), 12, Theme::TextDim));
+    titles->addWidget(makeLabel(QStringLiteral("版本 2.0.0 · Qt 6.9.3 / C++17"), 12, Theme::TextDim));
     brand->addLayout(titles);
     brand->addStretch();
     card->body()->addLayout(brand);
@@ -1576,6 +1651,8 @@ AboutPage::AboutPage(QWidget *parent) : QWidget(parent)
         QStringLiteral("概览：本月支出、资产概要、今天 / 本周 / 本月 / 今年四个周期的收支，以及 12 个月趋势。"),
         QStringLiteral("交易详情：按类型、账户、分类与月份筛选，双击或右键编辑任意一笔记录。"),
         QStringLiteral("统计分析：分类占比环形图、分类排行与 12 个月收支柱状图。"),
+        QStringLiteral("预算管理（2.0 新增）：给总支出或分类设月度限额，进度条实时跟踪，达到阈值预警、超支标红，并按当前节奏预测月末支出。"),
+        QStringLiteral("数据导出（2.0 新增）：把当前筛选结果导出为 CSV 表格（Excel 直接打开）或 JSON 快照（含汇总统计），两种格式共用同一套导出骨架。"),
         QStringLiteral("基础数据：账户、分类、标签、模板与定时交易全部可增删改。"),
         QStringLiteral("汇率数据：金额以美元为基准存储，默认按人民币显示，也可切换欧元、日元、英镑与港币。"),
         QStringLiteral("设置：12 种背景色调一键切换（按钮、图标与图表线条会跟着换色，可随时恢复默认），并能一键清空全部交易流水。"),

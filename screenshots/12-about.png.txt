@@ -1,0 +1,75 @@
+window: 1200x780 dpr=1.5
+card 924x476 min=874x476 hint=874x476 at 248,92
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=123
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=2
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=313
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=236
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=5
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+label "LedgerDesk" px=16 h=21 hint=21 minHint=21 fm=20 at 18
+label "个人记账台" px=11 h=14 hint=14 minHint=14 fm=14 at 41
+label "本地数据 · 版本 2.0.0" px=11 h=14 hint=14 minHint=14 fm=14 at 750
+label "关于" px=24 h=31 hint=31 minHint=31 fm=30 at 22
+label "LedgerDesk · 一个用 Qt 6 手写" px=13 h=17 hint=17 minHint=17 fm=16 at 57
+label "LedgerDesk" px=22 h=28 hint=28 minHint=28 fm=28 at 116
+label "版本 2.0.0 · Qt 6.9.3 / C+" px=12 h=22 hint=16 minHint=16 fm=15 at 148
+label "·  概览：本月支出、资产概要、今天 / 本周 " px=13 h=17 hint=17 minHint=17 fm=16 at 196
+label "·  交易详情：按类型、账户、分类与月份筛选，双" px=13 h=17 hint=17 minHint=17 fm=16 at 223
+label "·  统计分析：分类占比环形图、分类排行与 12" px=13 h=17 hint=17 minHint=17 fm=16 at 250
+label "·  预算管理（2.0 新增）：给总支出或分类设" px=13 h=17 hint=17 minHint=17 fm=16 at 277
+label "·  数据导出（2.0 新增）：把当前筛选结果导" px=13 h=17 hint=17 minHint=17 fm=16 at 304
+label "·  基础数据：账户、分类、标签、模板与定时交易" px=13 h=17 hint=17 minHint=17 fm=16 at 331
+label "·  汇率数据：金额以美元为基准存储，默认按人民" px=13 h=17 hint=17 minHint=17 fm=16 at 358
+label "·  设置：12 种背景色调一键切换（按钮、图标" px=13 h=17 hint=17 minHint=17 fm=16 at 385
+label "数据文件" px=12 h=16 hint=16 minHint=16 fm=15 at 430
+label "C:/Users/Administrator/A" px=12 h=35 hint=64 minHint=16 fm=15 at 456

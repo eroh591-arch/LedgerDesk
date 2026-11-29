@@ -65,7 +65,7 @@ int main(int argc, char *argv[])
     QApplication::setOrganizationDomain(QStringLiteral("ledgerdesk.local"));
     QApplication::setApplicationName(QStringLiteral("LedgerDesk"));
     QApplication::setApplicationDisplayName(QStringLiteral("LedgerDesk"));
-    QApplication::setApplicationVersion(QStringLiteral("1.0.0"));
+    QApplication::setApplicationVersion(QStringLiteral("2.0.0"));
 
     // 截图 / 自检用的隐藏参数：--shot <png> [--page N] [--size WxH]
     QString shotPath;
@@ -136,7 +136,7 @@ int main(int argc, char *argv[])
     }
 
     if (!shotPath.isEmpty() && !dialogName.isEmpty()) {
-        // --dialog tx|account|category|tag|template|scheduled|rate：弹出对应对话框截图后退出
+        // --dialog tx|account|category|tag|template|scheduled|budget|rate：弹出对应对话框截图后退出
         QTimer::singleShot(700, &app, [shotPath] {
             for (QWidget *w : QApplication::topLevelWidgets()) {
                 if (auto *d = qobject_cast<QDialog *>(w); d && d->isVisible()) {
@@ -156,6 +156,8 @@ int main(int argc, char *argv[])
             Dialogs::templateEdit(&window);
         else if (dialogName == QLatin1String("scheduled"))
             Dialogs::scheduled(&window);
+        else if (dialogName == QLatin1String("budget"))
+            Dialogs::budget(&window);
         else if (dialogName == QLatin1String("rate"))
             Dialogs::rate(&window, QStringLiteral("CNY"));
         else

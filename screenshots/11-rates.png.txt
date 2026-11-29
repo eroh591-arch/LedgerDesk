@@ -1,0 +1,85 @@
+window: 1200x780 dpr=1.5
+card 924x94 min=316x94 hint=316x94 at 248,92
+card 924x404 min=353x404 hint=353x404 at 248,204
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=116
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=123
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=2
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=313
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=236
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=5
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+label "LedgerDesk" px=16 h=21 hint=21 minHint=21 fm=20 at 18
+label "个人记账台" px=11 h=14 hint=14 minHint=14 fm=14 at 41
+label "本地数据 · 版本 2.0.0" px=11 h=14 hint=14 minHint=14 fm=14 at 750
+label "汇率数据" px=24 h=31 hint=31 minHint=31 fm=30 at 22
+label "所有金额以美元为基准存储，显示时按当天汇率换算" px=13 h=17 hint=17 minHint=17 fm=16 at 57
+label "显示货币" px=15 h=36 hint=20 minHint=20 fm=19 at 108
+label "当前显示：人民币（CNY），1 USD ≈ 7." px=12 h=16 hint=16 minHint=16 fm=15 at 154
+label "可用货币" px=15 h=20 hint=20 minHint=20 fm=19 at 220
+label "USD" px=14 h=56 hint=18 minHint=18 fm=18 at 250
+label "美元" px=12 h=56 hint=16 minHint=16 fm=15 at 250
+label "1 USD = 1.0000 USD" px=13 h=56 hint=17 minHint=17 fm=16 at 250
+label "CNY" px=14 h=56 hint=18 minHint=18 fm=18 at 307
+label "人民币" px=12 h=56 hint=16 minHint=16 fm=15 at 307
+label "1 USD = 7.1200 CNY" px=13 h=56 hint=17 minHint=17 fm=16 at 307
+label "EUR" px=14 h=56 hint=18 minHint=18 fm=18 at 364
+label "欧元" px=12 h=56 hint=16 minHint=16 fm=15 at 364
+label "1 USD = 0.9200 EUR" px=13 h=56 hint=17 minHint=17 fm=16 at 364
+label "JPY" px=14 h=56 hint=18 minHint=18 fm=18 at 421
+label "日元" px=12 h=56 hint=16 minHint=16 fm=15 at 421
+label "1 USD = 151.00 JPY" px=13 h=56 hint=17 minHint=17 fm=16 at 421
+label "GBP" px=14 h=56 hint=18 minHint=18 fm=18 at 478
+label "英镑" px=12 h=56 hint=16 minHint=16 fm=15 at 478
+label "1 USD = 0.7900 GBP" px=13 h=56 hint=17 minHint=17 fm=16 at 478
+label "HKD" px=14 h=56 hint=18 minHint=18 fm=18 at 535
+label "港币" px=12 h=56 hint=16 minHint=16 fm=15 at 535
+label "1 USD = 7.8000 HKD" px=13 h=56 hint=17 minHint=17 fm=16 at 535

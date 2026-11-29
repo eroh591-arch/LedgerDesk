@@ -597,6 +597,61 @@ void ColorPicker::paintEvent(QPaintEvent *)
 }
 
 // ---------------------------------------------------------------------------
+// BudgetBar —— 预算执行进度条（v2.0）
+// ---------------------------------------------------------------------------
+BudgetBar::BudgetBar(QWidget *parent) : QWidget(parent)
+{
+    setFixedHeight(18);
+    setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+}
+
+void BudgetBar::setProgress(double ratio, double threshold, BudgetStatus status)
+{
+    ratio_ = ratio;
+    threshold_ = threshold;
+    status_ = status;
+    update();
+}
+
+QSize BudgetBar::sizeHint() const { return QSize(200, 18); }
+
+void BudgetBar::paintEvent(QPaintEvent *)
+{
+    QPainter p(this);
+    p.setRenderHint(QPainter::Antialiasing);
+    const QRectF track(0, 5, width(), 8);
+    const qreal radius = track.height() / 2.0;
+
+    // 轨道底色。
+    p.setPen(Qt::NoPen);
+    p.setBrush(QColor(0x34, 0x30, 0x2B, 22));
+    p.drawRoundedRect(track, radius, radius);
+
+    // 填充色由业务状态决定，控件本身不做判断——状态在 BudgetManager 算好。
+    QColor fill = Theme::accent();
+    switch (status_) {
+    case BudgetStatus::Warning: fill = QColor(0xD9, 0x8E, 0x2B); break;
+    case BudgetStatus::Over:    fill = QColor(0xB0, 0x3A, 0x3E); break;
+    case BudgetStatus::Idle:    fill = QColor(0x34, 0x30, 0x2B, 40); break;
+    default: break;
+    }
+    const qreal frac = qBound(0.0, ratio_, 1.0);   // 超支封顶铺满，数值另行表达
+    if (frac > 0.001) {
+        QRectF filled = track;
+        filled.setWidth(qMax(track.height(), track.width() * frac));
+        p.setBrush(fill);
+        p.drawRoundedRect(filled, radius, radius);
+    }
+
+    // 预警阈值刻度线：让用户直观看到「离预警还有多远」。
+    if (status_ != BudgetStatus::Idle && threshold_ > 0.0 && threshold_ < 1.0) {
+        const qreal x = track.left() + track.width() * threshold_;
+        p.setPen(QPen(QColor(0x34, 0x30, 0x2B, 90), 1.4));
+        p.drawLine(QPointF(x, track.top() - 3), QPointF(x, track.bottom() + 3));
+    }
+}
+
+// ---------------------------------------------------------------------------
 // Factory helpers
 // ---------------------------------------------------------------------------
 QLabel *makeLabel(const QString &text, int px, const QColor &color, int weight)

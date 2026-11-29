@@ -53,6 +53,7 @@ QString chineseMonth(int month)
 
 Store::Store(QObject *parent) : QObject(parent)
 {
+    budgetManager_.load();  // v2.0：预算独立存 budgets.json，账本加载前先就位
     currencies_ = {
         {QStringLiteral("USD"), QStringLiteral("美元"), QStringLiteral("$"), 1.0},
         {QStringLiteral("CNY"), QStringLiteral("人民币"), QStringLiteral("¥"), 7.12},
@@ -229,8 +230,8 @@ bool Store::removeTransaction(int id)
 int Store::clearTransactions()
 {
     const int n = transactions_.size();
-    if (n == 0)
-        return 0;
+    // v2.0 修复：v1.0 在空账本时提前 return，导致残留余额清不掉；
+    // 现在无论有没有流水都把余额归零，保证“余额=流水累计”恒成立。
     transactions_.clear();
     // 账户余额是交易的累计结果：流水清空后余额一起归零，避免留下对不上账的数字。
     for (auto &a : accounts_)
@@ -857,6 +858,13 @@ bool Store::load()
     if (!bg.isEmpty())
         Theme::setBgColor(QColor(bg));
 
+    // v2.0 升级路径：老账本文件已存在、但预算文件还没有（v1.0 升上来）时，
+    // 铺一组与示例账本匹配的预算，保证预算页开箱即有内容。
+    if (budgetManager_.count() == 0 && !QFile::exists(budgetManager_.dataPath())) {
+        budgetManager_.seedDemo();
+        budgetManager_.save();
+    }
+
     touchIds();
     return true;
 }
@@ -1050,7 +1058,37 @@ void Store::seedDemo()
     displayCode_ = QStringLiteral("CNY");
     Theme::setCurrency(QStringLiteral("CNY"), QStringLiteral("¥"), 7.12);
     Theme::resetBgColor();
+    budgetManager_.seedDemo();
+    budgetManager_.save();
     touchIds();
     save();
+    emit changed();
+}
+
+// ---- 预算编排：业务校验在 BudgetManager，这里只负责持久化与广播 ----
+
+int Store::addBudget(Budget b)
+{
+    const int id = budgetManager_.add(b);
+    if (id > 0) {
+        budgetManager_.save();
+        emit changed();
+    }
+    return id;
+}
+
+bool Store::updateBudget(const Budget &b)
+{
+    if (!budgetManager_.update(b))
+        return false;
+    budgetManager_.save();
+    emit changed();
+    return true;
+}
+
+void Store::removeBudget(int id)
+{
+    budgetManager_.remove(id);
+    budgetManager_.save();
     emit changed();
 }
