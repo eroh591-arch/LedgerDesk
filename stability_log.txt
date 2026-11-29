@@ -1,0 +1,28 @@
+[00:30:19] 启动进程 pid=3108
+[00:30:23] 主窗口 hwnd=1902782
+[00:30:23] 窗口尺寸 1455x957（物理像素）
+[00:30:23] 按钮中心 y（物理）: [181, 235, 289, 343, 457, 511, 565, 619, 673, 787, 841, 895]
+[00:30:23] t=0s cycles=1 ws=77.5MB handles=730 alive=True
+[00:30:54] t=30s cycles=32 ws=85.2MB handles=728 alive=True
+[00:31:24] t=60s cycles=63 ws=82.3MB handles=728 alive=True
+[00:31:54] t=91s cycles=94 ws=83.1MB handles=724 alive=True
+[00:32:24] t=121s cycles=125 ws=83.2MB handles=720 alive=True
+[00:32:55] t=151s cycles=156 ws=85.8MB handles=718 alive=True
+[00:33:25] t=182s cycles=187 ws=84.3MB handles=718 alive=True
+[00:33:55] t=212s cycles=218 ws=80.6MB handles=718 alive=True
+[00:34:25] t=242s cycles=249 ws=85.9MB handles=718 alive=True
+[00:34:55] t=272s cycles=280 ws=82.0MB handles=718 alive=True
+[00:35:26] t=303s cycles=311 ws=84.0MB handles=718 alive=True
+[00:35:56] t=333s cycles=342 ws=85.0MB handles=718 alive=True
+[00:36:26] t=363s cycles=373 ws=85.4MB handles=726 alive=True
+[00:36:57] t=394s cycles=404 ws=87.5MB handles=726 alive=True
+[00:37:27] t=424s cycles=435 ws=82.4MB handles=726 alive=True
+[00:37:57] t=454s cycles=466 ws=86.4MB handles=726 alive=True
+[00:38:27] t=484s cycles=497 ws=83.0MB handles=718 alive=True
+[00:38:58] t=515s cycles=528 ws=84.2MB handles=718 alive=True
+[00:39:28] t=545s cycles=559 ws=82.1MB handles=718 alive=True
+[00:39:58] t=575s cycles=590 ws=85.4MB handles=718 alive=True
+[00:40:29] t=605s cycles=621 ws=75.0MB handles=678 alive=True
+[00:40:43] 结束采样 ws=75.0MB handles=678
+[00:40:43] 总时长 620s，点击循环 635 次，峰值内存 87.5MB，最低内存 75.0MB
+[00:40:43] RESULT: PASS
