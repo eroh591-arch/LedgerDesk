@@ -117,8 +117,11 @@ int main(int argc, char *argv[])
     app.setStyleSheet(Theme::styleSheet());
 
     MainWindow window;
-    if (!shotPath.isEmpty() && sizeOverride.isValid())
+    if (!shotPath.isEmpty() && sizeOverride.isValid()) {
+        // 自检：允许用手机尺寸（如 914x411）截图验证窄屏布局。
+        window.setMinimumSize(0, 0);
         window.resize(sizeOverride);
+    }
     window.show();
     window.showPage(startPage);
     // 自检参数：--period 0|1|2|3 模拟点击概览周期卡的「⋮」（今天/本周/本月/今年）。

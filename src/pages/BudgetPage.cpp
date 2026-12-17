@@ -113,7 +113,7 @@ BudgetPage::BudgetPage(QWidget *parent) : QWidget(parent)
 
     auto *content = new QWidget;
     auto *outer = new QVBoxLayout(content);
-    outer->setContentsMargins(28, 22, 28, 28);
+    outer->setContentsMargins(Theme::pageMargins());
     outer->setSpacing(18);
 
     auto *add = makePrimaryButton(QStringLiteral("添加预算"), Icons::Kind::Plus);
@@ -249,13 +249,23 @@ void BudgetPage::rebuildCards()
 
     const BudgetManager::Summary sum = s->budgets().summarize(month_);
     if (sum.active > 0) {
-        summaryLabel_->setText(QStringLiteral("%1 条启用　·　限额 %2%3　·　已花 %4%5　·　"
-                                              "预警 %6　·　超支 %7")
-                                   .arg(sum.active)
-                                   .arg(Theme::symbol(), Theme::money(sum.totalLimit))
-                                   .arg(Theme::symbol(), Theme::money(sum.totalSpent))
-                                   .arg(sum.warning)
-                                   .arg(sum.over));
+        if (Theme::isPhone()) {
+            // 手机横屏一行放不下长句：去掉全角空格与「条」，汇总行收紧省出约 60dp。
+            summaryLabel_->setText(QStringLiteral("启用%1·限额%2%3·已花%4%5·预警%6·超支%7")
+                                       .arg(sum.active)
+                                       .arg(Theme::symbol(), Theme::money(sum.totalLimit))
+                                       .arg(Theme::symbol(), Theme::money(sum.totalSpent))
+                                       .arg(sum.warning)
+                                       .arg(sum.over));
+        } else {
+            summaryLabel_->setText(QStringLiteral("%1 条启用　·　限额 %2%3　·　已花 %4%5　·　"
+                                                  "预警 %6　·　超支 %7")
+                                       .arg(sum.active)
+                                       .arg(Theme::symbol(), Theme::money(sum.totalLimit))
+                                       .arg(Theme::symbol(), Theme::money(sum.totalSpent))
+                                       .arg(sum.warning)
+                                       .arg(sum.over));
+        }
     } else {
         summaryLabel_->setText(QStringLiteral("暂无启用中的预算"));
     }

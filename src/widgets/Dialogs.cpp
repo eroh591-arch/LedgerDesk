@@ -13,6 +13,9 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
+#include <QScreen>
+#include <QScrollArea>
+#include <QScroller>
 #include <QVBoxLayout>
 #include <functional>
 
@@ -69,6 +72,36 @@ QVBoxLayout *shell(QDialog &dlg, const QString &title, const QString &subtitle, 
 {
     dlg.setWindowTitle(title);
     dlg.setModal(true);
+    if (Theme::isPhone()) {
+        // 手机横屏可用高度只有约 370dp：表单装进滚动区，对话框固定成接近屏幕大小，
+        // 底部「保存 / 取消」用上下滑动够到（交易、预算、目标等长表单尤其需要）。
+        QScreen *scr = dlg.screen();
+        const QSize avail = scr ? scr->availableGeometry().size() : QSize(914, 411);
+        dlg.setFixedSize(qMin(width + 60, avail.width() - 24), avail.height() - 12);
+        auto *outer = new QVBoxLayout(&dlg);
+        outer->setContentsMargins(0, 0, 0, 0);
+        auto *area = new QScrollArea;
+        area->setFrameShape(QFrame::NoFrame);
+        area->setWidgetResizable(true);
+        area->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+        auto *content = new QWidget;
+        auto *v = new QVBoxLayout(content);
+        v->setContentsMargins(20, 14, 20, 14);
+        v->setSpacing(8);
+        area->setWidget(content);
+        outer->addWidget(area, 1);
+#ifdef Q_OS_ANDROID
+        QScroller::grabGesture(area->viewport(), QScroller::TouchGesture);
+#endif
+        // 记下外层布局：footer() 把「取消 / 保存」钉在滚动区外面的底部，
+        // 这样表单再长、校验提示再多，按钮也不会被挤出屏幕。
+        dlg.setProperty("ldFooterLayout", QVariant::fromValue<QObject *>(outer));
+        v->addWidget(makeLabel(title, 17, Theme::Text, QFont::Bold));
+        if (!subtitle.isEmpty())
+            v->addWidget(makeLabel(subtitle, 11, Theme::TextDim));
+        v->addSpacing(2);
+        return v;
+    }
     dlg.setMinimumWidth(width);
     auto *v = new QVBoxLayout(&dlg);
     v->setContentsMargins(26, 22, 26, 20);
@@ -84,15 +117,31 @@ QPushButton *footer(QDialog &dlg, QVBoxLayout *v, QLabel *error,
                     const std::function<bool()> &validate,
                     const QString &okText = QStringLiteral("保存"))
 {
+    // 手机模式下按钮行挂在滚动区外层的固定底栏，其余情况仍加在表单末尾。
+    QVBoxLayout *host = v;
+    if (QObject *o = dlg.property("ldFooterLayout").value<QObject *>())
+        if (auto *outer = qobject_cast<QVBoxLayout *>(o))
+            host = outer;
     if (error) {
         error->setWordWrap(true);
         error->setStyleSheet(QStringLiteral("color:#B03A3E; font-size:12px;"));
         error->hide();
-        v->addWidget(error);
+        if (host == v) {
+            v->addWidget(error);
+        } else {
+            // 手机模式：校验提示也放在固定底栏里，滚动到任何位置都能看到为什么存不了。
+            auto *errRow = new QHBoxLayout;
+            errRow->setContentsMargins(20, 0, 20, 2);
+            errRow->addWidget(error);
+            host->addLayout(errRow);
+        }
     }
-    v->addSpacing(4);
+    if (host == v)
+        v->addSpacing(4);
     auto *row = new QHBoxLayout;
     row->setSpacing(10);
+    if (host != v)
+        row->setContentsMargins(20, 0, 20, 12);
     row->addStretch(1);
     auto *cancel = actionButton(QStringLiteral("取消"), QStringLiteral("ghost"));
     auto *ok = actionButton(okText, QStringLiteral("primary"));
@@ -103,7 +152,7 @@ QPushButton *footer(QDialog &dlg, QVBoxLayout *v, QLabel *error,
     });
     row->addWidget(cancel);
     row->addWidget(ok);
-    v->addLayout(row);
+    host->addLayout(row);
     return ok;
 }
 

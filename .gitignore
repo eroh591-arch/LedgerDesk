@@ -7,3 +7,8 @@ dev-shots/
 *.tmp
 Thumbs.db
 desktop.ini
+
+# 安卓签名密钥不入库
+android/*.jks
+android/*.keystore
+android-build/

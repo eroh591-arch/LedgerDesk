@@ -68,6 +68,9 @@ QFont uiFont(int px, int weight)
     f.setFamilies({QStringLiteral("Microsoft YaHei UI"),
                    QStringLiteral("Microsoft YaHei"),
                    QStringLiteral("Segoe UI"),
+                   QStringLiteral("Noto Sans CJK SC"),
+                   QStringLiteral("Noto Sans SC"),
+                   QStringLiteral("Roboto"),
                    QStringLiteral("Arial")});
     f.setPixelSize(px);
     f.setWeight(QFont::Weight(weight));
@@ -79,6 +82,8 @@ QFont numberFont(int px, int weight)
     QFont f;
     f.setFamilies({QStringLiteral("Segoe UI"),
                    QStringLiteral("Microsoft YaHei UI"),
+                   QStringLiteral("Roboto"),
+                   QStringLiteral("Noto Sans CJK SC"),
                    QStringLiteral("Arial")});
     f.setPixelSize(px);
     f.setWeight(QFont::Weight(weight));
@@ -97,6 +102,21 @@ void applyShadow(QWidget *w, int blur, int dy, int alpha)
     fx->setBlurRadius(blur);
     fx->setOffset(0, dy);
     w->setGraphicsEffect(fx);
+}
+
+bool isPhone()
+{
+#ifdef Q_OS_ANDROID
+    return true;
+#else
+    static const bool phone = qEnvironmentVariableIsSet("LEDGERDESK_PHONE");
+    return phone;
+#endif
+}
+
+QMargins pageMargins()
+{
+    return isPhone() ? QMargins(14, 12, 14, 16) : QMargins(28, 22, 28, 28);
 }
 
 QString symbol() { return g_symbol; }
@@ -260,10 +280,11 @@ QString styleSheet()
     QString sheet = QStringLiteral(R"(
 * {
     color: #34302B;
-    font-family: "Microsoft YaHei UI", "Segoe UI", "Arial";
+    font-family: "Microsoft YaHei UI", "Segoe UI", "Noto Sans CJK SC", "Roboto", "Arial";
 }
 QMainWindow, QWidget#Root { background: @BG@; }
 QWidget#Sidebar { background: @SIDEBAR@; border-right: 1px solid @DIVIDER@; }
+QScrollArea#SideScroll { background: @SIDEBAR@; border: none; border-right: 1px solid @DIVIDER@; }
 
 QLineEdit, QComboBox, QDateEdit, QDateTimeEdit, QSpinBox, QDoubleSpinBox {
     background: #FFFFFF;

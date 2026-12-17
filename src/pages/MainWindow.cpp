@@ -11,7 +11,9 @@
 
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QScrollArea>
 #include <QScreen>
+#include <QScroller>
 #include <QStackedWidget>
 #include <QVBoxLayout>
 
@@ -19,9 +21,15 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
 {
     setWindowTitle(QStringLiteral("LedgerDesk · 个人记账"));
     setWindowIcon(Icons::icon(Icons::Kind::Wallet, Theme::accent(), 64));
-    const QRect avail = screen() ? screen()->availableGeometry() : QRect(0, 0, 1440, 900);
-    resize(qMin(1440, avail.width()), qMin(920, avail.height()));
-    setMinimumSize(940, 600);
+    const bool phone = Theme::isPhone();
+    if (phone) {
+        // 手机横屏：窗口尺寸由系统决定，不套桌面端 940x600 的最低尺寸。
+        setMinimumSize(0, 0);
+    } else {
+        const QRect avail = screen() ? screen()->availableGeometry() : QRect(0, 0, 1440, 900);
+        resize(qMin(1440, avail.width()), qMin(920, avail.height()));
+        setMinimumSize(940, 600);
+    }
 
     auto *root = new QWidget;
     root->setObjectName(QStringLiteral("Root"));
@@ -32,20 +40,24 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
     // ---- sidebar ---------------------------------------------------------
     sidebar_ = new QWidget;
     sidebar_->setObjectName(QStringLiteral("Sidebar"));
-    sidebar_->setFixedWidth(220);
+    // 手机横屏宽度有限（约 900dp），侧栏收窄到 140dp 把空间让给内容区。
+    const int sideW = phone ? 140 : 220;
+    sidebar_->setFixedWidth(sideW);
     auto *side = new QVBoxLayout(sidebar_);
-    side->setContentsMargins(14, 18, 14, 16);
+    side->setContentsMargins(phone ? 10 : 14, phone ? 12 : 18, phone ? 10 : 14, phone ? 12 : 16);
     side->setSpacing(2);
 
     auto *brand = new QHBoxLayout;
     brand->setContentsMargins(8, 0, 8, 10);
     brand->setSpacing(10);
-    brandBadge_ = new IconBadge(Icons::Kind::Wallet, Theme::accent(), Qt::white, 36, 11);
+    brandBadge_ = new IconBadge(Icons::Kind::Wallet, Theme::accent(), Qt::white, phone ? 30 : 36, 11);
     brand->addWidget(brandBadge_);
     auto *brandText = new QVBoxLayout;
     brandText->setSpacing(2);
-    brandText->addWidget(makeLabel(QStringLiteral("LedgerDesk"), 16, Theme::Text, QFont::Bold));
-    brandText->addWidget(makeLabel(QStringLiteral("个人记账台"), 11, Theme::TextDim));
+    // 手机上侧栏窄，品牌名缩小到 11px 并省掉副标题，避免被截成「LedgerD…」。
+    brandText->addWidget(makeLabel(QStringLiteral("LedgerDesk"), phone ? 11 : 16, Theme::Text, QFont::Bold));
+    if (!phone)
+        brandText->addWidget(makeLabel(QStringLiteral("个人记账台"), 11, Theme::TextDim));
     brand->addLayout(brandText);
     brand->addStretch();
     side->addLayout(brand);
@@ -117,7 +129,24 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
     footer->setContentsMargins(10, 0, 0, 0);
     side->addWidget(footer);
 
-    layout->addWidget(sidebar_);
+    if (phone) {
+        // 手机屏幕高度只有 400dp 上下，14 个导航按钮放不下：侧栏装进滚动区，
+        // 按钮保持 46dp 的触摸高度，上下滑动查看。
+        auto *sideScroll = new QScrollArea;
+        sideScroll->setObjectName(QStringLiteral("SideScroll"));
+        sideScroll->setWidget(sidebar_);
+        sideScroll->setWidgetResizable(true);
+        sideScroll->setFrameShape(QFrame::NoFrame);
+        sideScroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+        sideScroll->setFixedWidth(sideW);
+        sideScroll->viewport()->setAutoFillBackground(false);
+#ifdef Q_OS_ANDROID
+        QScroller::grabGesture(sideScroll->viewport(), QScroller::TouchGesture);
+#endif
+        layout->addWidget(sideScroll);
+    } else {
+        layout->addWidget(sidebar_);
+    }
     layout->addWidget(stack_, 1);
     setCentralWidget(root);
 
@@ -215,6 +244,8 @@ void MainWindow::resizeEvent(QResizeEvent *e)
     QMainWindow::resizeEvent(e);
     if (!sidebar_ || nav_.isEmpty())
         return;
+    if (Theme::isPhone())
+        return;   // 手机端侧栏在滚动区里，按钮保持 46dp，不做压缩
     // 侧栏里品牌、分段标题、页脚都是固定高度，剩下的分给 12 个导航按钮，
     // 这样在 1080p 以下的屏幕上也能整栏放下、且不挤压品牌区。
     const int fixed = navFixed_ > 0 ? navFixed_ : 225;

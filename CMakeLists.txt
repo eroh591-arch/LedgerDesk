@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(LedgerDesk VERSION 3.0.0 LANGUAGES CXX)
+project(LedgerDesk VERSION 3.1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -54,7 +54,13 @@ set(LEDGERDESK_SOURCES
     src/pages/MainWindow.cpp
 )
 
-add_executable(LedgerDesk WIN32 ${LEDGERDESK_SOURCES} ${LEDGERDESK_HEADERS})
+# 桌面端用普通可执行文件（Windows 下是 WIN32 子系统，不弹控制台）；
+# Android 端用 qt_add_executable，由 Qt 生成 APK 打包目标（apk / apk_install）。
+if(ANDROID)
+    qt_add_executable(LedgerDesk ${LEDGERDESK_SOURCES} ${LEDGERDESK_HEADERS})
+else()
+    add_executable(LedgerDesk WIN32 ${LEDGERDESK_SOURCES} ${LEDGERDESK_HEADERS})
+endif()
 
 # 源码内部一律用裸文件名互相 include（"Model.h"、"Widgets.h" 等），
 # 所以四个目录都要进 include 路径。
@@ -71,6 +77,21 @@ if(WIN32)
     target_sources(LedgerDesk PRIVATE resources/app.rc)
     set_target_properties(LedgerDesk PROPERTIES
         WIN32_EXECUTABLE TRUE
+    )
+endif()
+
+if(ANDROID)
+    # 安卓打包参数：包名 / 应用名 / 版本号 / SDK 级别 / 自定义清单目录。
+    # 清单里把屏幕方向锁成横屏（sensorLandscape），因为 14 页的桌面式布局
+    # 在竖屏 400dp 宽度下放不下。
+    set_target_properties(LedgerDesk PROPERTIES
+        QT_ANDROID_PACKAGE_NAME "com.ledgerdesk.ledger"
+        QT_ANDROID_APP_NAME "LedgerDesk"
+        QT_ANDROID_VERSION_NAME "${PROJECT_VERSION}"
+        QT_ANDROID_VERSION_CODE 310
+        QT_ANDROID_MIN_SDK_VERSION 28
+        QT_ANDROID_TARGET_SDK_VERSION 35
+        QT_ANDROID_PACKAGE_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/android"
     )
 endif()
 

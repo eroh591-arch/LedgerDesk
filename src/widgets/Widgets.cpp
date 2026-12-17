@@ -10,6 +10,7 @@
 #include <QPainterPath>
 #include <QPushButton>
 #include <QScrollArea>
+#include <QScroller>
 #include <QToolButton>
 #include <QToolTip>
 #include <QVBoxLayout>
@@ -548,7 +549,7 @@ void ColorPicker::setColor(const QColor &c)
     update();
 }
 
-QSize ColorPicker::sizeHint() const { return {palette_.size() * 30, 28}; }
+QSize ColorPicker::sizeHint() const { return {int(palette_.size()) * 30, 28}; }
 
 int ColorPicker::indexAt(const QPoint &pos) const
 {
@@ -781,10 +782,21 @@ QWidget *makeScrollPage(QWidget *content)
     auto *area = new QScrollArea;
     area->setWidgetResizable(true);
     area->setFrameShape(QFrame::NoFrame);
-    area->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     area->setWidget(content);
     area->viewport()->setAutoFillBackground(false);
-    content->setMinimumWidth(620);
+    if (Theme::isPhone()) {
+        // 手机横屏宽度有限：不强制 620dp，放不下时允许横向滚动兜底。
+        area->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+        content->setMinimumWidth(0);
+    } else {
+        area->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+        content->setMinimumWidth(620);
+    }
+#ifdef Q_OS_ANDROID
+    // 安卓：桌面端靠滚轮 / 拖动滚动条，手机上没有滚轮，交给 QScroller
+    // 把手指拖动转成滚动位移（横向 / 纵向都生效）。
+    QScroller::grabGesture(area->viewport(), QScroller::TouchGesture);
+#endif
     return area;
 }
 

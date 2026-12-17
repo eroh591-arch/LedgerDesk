@@ -1,6 +1,7 @@
 # LedgerDesk 个人记账台
 
-C++17 / Qt 6 Widgets 桌面记账应用（C++ 课程设计，版本 3.0）。
+C++17 / Qt 6 Widgets 记账应用（C++ 课程设计，版本 3.1），一套源码同时出
+Windows 桌面版与 Android 横屏版。
 单机离线、本地 JSON 存储，业务层与界面层分离，图表与控件全部 QPainter 自绘。
 
 ## 功能
@@ -20,6 +21,27 @@ C++17 / Qt 6 Widgets 桌面记账应用（C++ 课程设计，版本 3.0）。
   最大单笔、12 个月趋势、支出分类 Top 5（环形图 + 排行）与自动生成的洞察句子；
   可切换年份，并一键导出该年 HTML 报表
 - **辅助**：交易模板、日 / 周 / 月定时交易、多币种显示（美元基准存储）、12 种主题色一键切换
+
+## 移动端（3.1 新增）
+
+同一套源码通过 `qt_add_executable` + 自定义 `AndroidManifest.xml` 打包成 APK：
+屏幕方向锁横屏、侧栏收窄并装入滚动区、页面外边距与汇总文案在手机上自动收紧、
+长表单对话框改成「可滚动表单 + 固定在底部的取消 / 保存」、所有滚动区接入
+`QScroller` 支持手指拖动。
+
+```powershell
+$env:JAVA_HOME='D:\Java\jdk-17'
+$env:ANDROID_SDK_ROOT='D:\Java\SDK'
+$env:ANDROID_NDK_ROOT='D:\Java\SDK\ndk\27.2.12479018'
+D:\C++\QT\6.9.3\android_arm64_v8a\bin\qt-cmake.bat -G Ninja -S . -B D:\ldandroid `
+    -DCMAKE_BUILD_TYPE=Release -DQT_HOST_PATH=D:/C++/QT/6.9.3/mingw_64 `
+    -DANDROID_SDK_ROOT=D:/Java/SDK -DANDROID_NDK_ROOT=D:/Java/SDK/ndk/27.2.12479018 `
+    -DANDROID_ABI=arm64-v8a -DQT_ANDROID_BUILD_ALL_ABIS=ON -DLEDGERDESK_BUILD_TESTS=OFF
+cmake --build D:\ldandroid          # 产物 android-build/LedgerDesk.apk（四 ABI）
+```
+
+APK 未签名时用 `zipalign -f 4` + `apksigner sign` 处理；`android/ledgerdesk-release.jks`
+是本地自用签名密钥，已在 `.gitignore` 中排除。
 
 ## 目录结构
 
@@ -55,6 +77,8 @@ resources/    应用图标资源
 - **2.0**：预算管理 + CSV / JSON 导出 + 93 项单元测试；v1.0 数据无损升级
 - **3.0**：储蓄目标（GoalManager + 目标页）+ 年度报告（ReportService + 报告页）
   + HTML 报表导出（HtmlExporter）+ 196 项单元测试；v2.0 数据无损升级
+- **3.1**：Android 横屏版（CMake 双目标、清单定制、手机布局自适应、QScroller 触摸滚动、
+  对话框固定底栏）；修复 clearLayout 子布局二次释放与卡片回调悬空引用
 
 ## 质量验证
 

@@ -143,7 +143,7 @@ GoalsPage::GoalsPage(QWidget *parent) : QWidget(parent)
 {
     auto *content = new QWidget;
     auto *outer = new QVBoxLayout(content);
-    outer->setContentsMargins(28, 22, 28, 28);
+    outer->setContentsMargins(Theme::pageMargins());
     outer->setSpacing(18);
 
     auto *add = makePrimaryButton(QStringLiteral("添加目标"), Icons::Kind::Plus);
@@ -169,7 +169,9 @@ GoalsPage::GoalsPage(QWidget *parent) : QWidget(parent)
         *out = amount;
         return box;
     };
-    sumRow->addWidget(statBlock(QStringLiteral("目标总额（启用）"), Theme::Text, &targetAmount_));
+    sumRow->addWidget(statBlock(Theme::isPhone() ? QStringLiteral("目标总额")
+                                                : QStringLiteral("目标总额（启用）"),
+                               Theme::Text, &targetAmount_));
     sumRow->addWidget(statBlock(QStringLiteral("已存总额"), QColor(0x2F, 0x8F, 0x6F), &savedAmount_));
     sumRow->addWidget(statBlock(QStringLiteral("还差"), Theme::Text, &remainAmount_));
     auto *rightBox = new QVBoxLayout;
@@ -296,19 +298,32 @@ void GoalsPage::rebuildCards()
 
     const GoalManager::Summary sum = s->goals().summarize(today, capacity);
     if (sum.total > 0) {
-        summaryLabel_->setText(QStringLiteral("共 %1 个目标　·　进行中 %2　·　需加把劲 %3　·　"
-                                              "已逾期 %4　·　已达成 %5")
-                                   .arg(sum.total)
-                                   .arg(sum.active)
-                                   .arg(sum.behind)
-                                   .arg(sum.overdue)
-                                   .arg(sum.done));
+        if (Theme::isPhone()) {
+            // 手机横屏一行放不下长句：换紧凑版并省掉全角空格。
+            summaryLabel_->setText(QStringLiteral("共%1个·进行中%2·需加把劲%3·已逾期%4·已达成%5")
+                                       .arg(sum.total)
+                                       .arg(sum.active)
+                                       .arg(sum.behind)
+                                       .arg(sum.overdue)
+                                       .arg(sum.done));
+        } else {
+            summaryLabel_->setText(QStringLiteral("共 %1 个目标　·　进行中 %2　·　需加把劲 %3　·　"
+                                                  "已逾期 %4　·　已达成 %5")
+                                       .arg(sum.total)
+                                       .arg(sum.active)
+                                       .arg(sum.behind)
+                                       .arg(sum.overdue)
+                                       .arg(sum.done));
+        }
     } else {
         summaryLabel_->setText(QStringLiteral("暂无目标"));
     }
     if (capacity > 1e-9) {
-        capacityLabel_->setText(QStringLiteral("参考月结余能力（近 3 月平均）：%1%2 / 月")
-                                    .arg(Theme::symbol(), Theme::money(capacity)));
+        capacityLabel_->setText(Theme::isPhone()
+                                    ? QStringLiteral("月结余能力（近3月）：%1%2/月")
+                                          .arg(Theme::symbol(), Theme::money(capacity))
+                                    : QStringLiteral("参考月结余能力（近 3 月平均）：%1%2 / 月")
+                                          .arg(Theme::symbol(), Theme::money(capacity)));
     } else {
         capacityLabel_->setText(QStringLiteral("近 3 月没有正结余，暂不按能力分级"));
     }

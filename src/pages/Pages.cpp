@@ -24,6 +24,7 @@
 #include <QPushButton>
 #include <QScrollArea>
 #include <QSignalBlocker>
+#include <QStandardPaths>
 #include <QTableWidget>
 #include <QTimer>
 #include <QToolButton>
@@ -258,7 +259,7 @@ TransactionsPage::TransactionsPage(QWidget *parent) : QWidget(parent)
 {
     auto *content = new QWidget;
     auto *outer = new QVBoxLayout(content);
-    outer->setContentsMargins(28, 22, 28, 28);
+    outer->setContentsMargins(Theme::pageMargins());
     outer->setSpacing(18);
 
     auto *add = makePrimaryButton(QStringLiteral("添加交易"), Icons::Kind::Plus);
@@ -604,8 +605,15 @@ void TransactionsPage::runExport(DataExporter &exporter)
     const QString suggested = QStringLiteral("LedgerDesk-%1.%2")
                                   .arg(QDate::currentDate().toString(QStringLiteral("yyyyMMdd")),
                                        suffix);
+    // 安卓上没有桌面文件对话框：默认把文件放进应用自己的 Documents 目录，
+    // 否则相对路径会落到不可写的当前目录。
+    QString suggestedPath = suggested;
+#ifdef Q_OS_ANDROID
+    suggestedPath = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)
+                    + QLatin1Char('/') + suggested;
+#endif
     const QString path = QFileDialog::getSaveFileName(
-        this, QStringLiteral("导出为%1").arg(exporter.formatName()), suggested,
+        this, QStringLiteral("导出为%1").arg(exporter.formatName()), suggestedPath,
         QStringLiteral("%1 (*.%2)").arg(exporter.formatName(), suffix));
     if (path.isEmpty())
         return;
@@ -669,7 +677,7 @@ StatisticsPage::StatisticsPage(QWidget *parent) : QWidget(parent)
 {
     auto *content = new QWidget;
     auto *outer = new QVBoxLayout(content);
-    outer->setContentsMargins(28, 22, 28, 28);
+    outer->setContentsMargins(Theme::pageMargins());
     outer->setSpacing(18);
 
     auto *headerRight = new QWidget;
@@ -832,7 +840,7 @@ AccountsPage::AccountsPage(QWidget *parent) : QWidget(parent)
 {
     auto *content = new QWidget;
     auto *outer = new QVBoxLayout(content);
-    outer->setContentsMargins(28, 22, 28, 28);
+    outer->setContentsMargins(Theme::pageMargins());
     outer->setSpacing(18);
 
     auto *add = makePrimaryButton(QStringLiteral("添加账户"), Icons::Kind::Plus);
@@ -955,7 +963,7 @@ CategoriesPage::CategoriesPage(QWidget *parent) : QWidget(parent)
 {
     auto *content = new QWidget;
     auto *outer = new QVBoxLayout(content);
-    outer->setContentsMargins(28, 22, 28, 28);
+    outer->setContentsMargins(Theme::pageMargins());
     outer->setSpacing(18);
 
     auto *add = makePrimaryButton(QStringLiteral("添加分类"), Icons::Kind::Plus);
@@ -1063,7 +1071,7 @@ TagsPage::TagsPage(QWidget *parent) : QWidget(parent)
 {
     auto *content = new QWidget;
     auto *outer = new QVBoxLayout(content);
-    outer->setContentsMargins(28, 22, 28, 28);
+    outer->setContentsMargins(Theme::pageMargins());
     outer->setSpacing(18);
 
     auto *add = makePrimaryButton(QStringLiteral("添加标签"), Icons::Kind::Plus);
@@ -1154,7 +1162,7 @@ TemplatesPage::TemplatesPage(QWidget *parent) : QWidget(parent)
 {
     auto *content = new QWidget;
     auto *outer = new QVBoxLayout(content);
-    outer->setContentsMargins(28, 22, 28, 28);
+    outer->setContentsMargins(Theme::pageMargins());
     outer->setSpacing(18);
 
     auto *add = makePrimaryButton(QStringLiteral("添加模板"), Icons::Kind::Plus);
@@ -1263,7 +1271,7 @@ ScheduledPage::ScheduledPage(QWidget *parent) : QWidget(parent)
 {
     auto *content = new QWidget;
     auto *outer = new QVBoxLayout(content);
-    outer->setContentsMargins(28, 22, 28, 28);
+    outer->setContentsMargins(Theme::pageMargins());
     outer->setSpacing(18);
 
     auto *add = makePrimaryButton(QStringLiteral("添加定时交易"), Icons::Kind::Plus);
@@ -1373,7 +1381,7 @@ SettingsPage::SettingsPage(QWidget *parent) : QWidget(parent)
 {
     auto *content = new QWidget;
     auto *outer = new QVBoxLayout(content);
-    outer->setContentsMargins(28, 22, 28, 28);
+    outer->setContentsMargins(Theme::pageMargins());
     outer->setSpacing(18);
 
     outer->addWidget(makePageHeader(QStringLiteral("设置"),
@@ -1530,7 +1538,7 @@ RatesPage::RatesPage(QWidget *parent) : QWidget(parent)
 {
     auto *content = new QWidget;
     auto *outer = new QVBoxLayout(content);
-    outer->setContentsMargins(28, 22, 28, 28);
+    outer->setContentsMargins(Theme::pageMargins());
     outer->setSpacing(18);
 
     outer->addWidget(makePageHeader(QStringLiteral("汇率数据"),
@@ -1637,7 +1645,7 @@ AboutPage::AboutPage(QWidget *parent) : QWidget(parent)
 {
     auto *content = new QWidget;
     auto *outer = new QVBoxLayout(content);
-    outer->setContentsMargins(28, 22, 28, 28);
+    outer->setContentsMargins(Theme::pageMargins());
     outer->setSpacing(18);
     outer->addWidget(makePageHeader(QStringLiteral("关于"),
                                     QStringLiteral("LedgerDesk · 一个用 Qt 6 手写的个人记账台")));
@@ -1669,8 +1677,13 @@ AboutPage::AboutPage(QWidget *parent) : QWidget(parent)
         QStringLiteral("汇率数据：金额以美元为基准存储，默认按人民币显示，也可切换欧元、日元、英镑与港币。"),
         QStringLiteral("设置：12 种背景色调一键切换（按钮、图标与图表线条会跟着换色，可随时恢复默认），并能一键清空全部交易流水。"),
     };
-    for (const QString &f : features)
-        card->body()->addWidget(makeLabel(QStringLiteral("·  ") + f, 13, Theme::TextDim));
+    for (const QString &f : features) {
+        QLabel *item = makeLabel(QStringLiteral("·  ") + f, 13, Theme::TextDim);
+        // 手机横屏宽度有限：长条目自动换行，避免横向滚动才能读完整句。
+        if (Theme::isPhone())
+            item->setWordWrap(true);
+        card->body()->addWidget(item);
+    }
 
     card->body()->addSpacing(18);
     const QString path = Store::instance()->dataPath();

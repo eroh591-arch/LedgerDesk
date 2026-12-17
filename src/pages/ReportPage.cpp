@@ -10,6 +10,7 @@
 #include <QMessageBox>
 #include <QProgressBar>
 #include <QPushButton>
+#include <QStandardPaths>
 #include <QToolButton>
 #include <QTransform>
 #include <QVBoxLayout>
@@ -39,7 +40,7 @@ ReportPage::ReportPage(QWidget *parent) : QWidget(parent)
 
     auto *content = new QWidget;
     auto *outer = new QVBoxLayout(content);
-    outer->setContentsMargins(28, 22, 28, 28);
+    outer->setContentsMargins(Theme::pageMargins());
     outer->setSpacing(18);
 
     // 头部右侧：年份切换 + 导出 HTML 报表。
@@ -190,8 +191,13 @@ void ReportPage::exportHtml()
     HtmlExporter exporter(f);
 
     const QString suggested = QStringLiteral("LedgerDesk-%1-年度报表.html").arg(year_);
+    QString suggestedPath = suggested;
+#ifdef Q_OS_ANDROID
+    suggestedPath = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)
+                    + QLatin1Char('/') + suggested;
+#endif
     const QString path = QFileDialog::getSaveFileName(
-        this, QStringLiteral("导出为%1").arg(exporter.formatName()), suggested,
+        this, QStringLiteral("导出为%1").arg(exporter.formatName()), suggestedPath,
         QStringLiteral("%1 (*.%2)").arg(exporter.formatName(), exporter.fileSuffix()));
     if (path.isEmpty())
         return;

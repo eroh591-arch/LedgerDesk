@@ -3,6 +3,7 @@
 #include <QColor>
 #include <QFont>
 #include <QList>
+#include <QMargins>
 #include <QString>
 #include <QWidget>
 
@@ -31,6 +32,13 @@ QFont uiFont(int px, int weight = QFont::Normal);
 QFont numberFont(int px, int weight = QFont::DemiBold);
 
 void applyShadow(QWidget *w, int blur = 30, int dy = 8, int alpha = 28);
+
+// 手机模式：Android 上恒为真；桌面端设置环境变量 LEDGERDESK_PHONE=1 可模拟，
+// 用于在 Windows 上以 914x411 之类的小窗口截图验证手机布局。
+bool isPhone();
+
+// 页面外边距：桌面 28/22/28/28，手机收紧到 14/12/14/16，把宽度让给内容。
+QMargins pageMargins();
 
 // ---- display currency -------------------------------------------------
 QString symbol();
