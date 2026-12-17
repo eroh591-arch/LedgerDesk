@@ -1,5 +1,6 @@
 #include "Dialogs.h"
 #include "MainWindow.h"
+#include "MobileShell.h"
 
 #include "Model.h"
 #include "Theme.h"
@@ -15,6 +16,7 @@
 #include <QScrollBar>
 #include <QTextStream>
 #include <QTimer>
+#include <memory>
 
 namespace {
 
@@ -75,6 +77,7 @@ int main(int argc, char *argv[])
     bool clearFirst = false;
     int startPage = 0;
     int periodPage = -1;
+    int subPage = -1;
     QSize sizeOverride;
     for (int i = 1; i < argc; ++i) {
         const QString a = QString::fromLocal8Bit(argv[i]);
@@ -92,6 +95,8 @@ int main(int argc, char *argv[])
             startPage = QString::fromLocal8Bit(argv[++i]).toInt();
         else if (a == QLatin1String("--period") && i + 1 < argc)
             periodPage = QString::fromLocal8Bit(argv[++i]).toInt();
+        else if (a == QLatin1String("--subpage") && i + 1 < argc)
+            subPage = QString::fromLocal8Bit(argv[++i]).toInt();
         else if (a == QLatin1String("--size") && i + 1 < argc) {
             const QStringList wh = QString::fromLocal8Bit(argv[++i]).split(QLatin1Char('x'));
             if (wh.size() == 2)
@@ -116,17 +121,32 @@ int main(int argc, char *argv[])
     // 样式表要在数据加载之后应用：背景色调是存在数据文件里的。
     app.setStyleSheet(Theme::styleSheet());
 
-    MainWindow window;
+    // 手机端（Android，或桌面端设置 LEDGERDESK_PHONE=1 自检）走 Mobile::Shell：
+    // 底部导航 + 单列卡片；桌面端走原来的 MainWindow：侧栏 + 多列卡片 + 表格。
+    // 两者共用同一份业务层，界面层是两套独立实现。
+    std::unique_ptr<QMainWindow> windowHolder;
+    if (Theme::isPhone())
+        windowHolder = std::make_unique<Mobile::Shell>();
+    else
+        windowHolder = std::make_unique<MainWindow>();
+    QMainWindow &window = *windowHolder;
     if (!shotPath.isEmpty() && sizeOverride.isValid()) {
         // 自检：允许用手机尺寸（如 914x411）截图验证窄屏布局。
         window.setMinimumSize(0, 0);
         window.resize(sizeOverride);
     }
     window.show();
-    window.showPage(startPage);
+    if (auto *desktop = qobject_cast<MainWindow *>(&window))
+        desktop->showPage(startPage);
+    else if (auto *mobile = qobject_cast<Mobile::Shell *>(&window))
+        mobile->showTab(startPage);
     // 自检参数：--period 0|1|2|3 模拟点击概览周期卡的「⋮」（今天/本周/本月/今年）。
     if (periodPage >= 0)
-        window.showPeriod(periodPage);
+        if (auto *desktop = qobject_cast<MainWindow *>(&window))
+            desktop->showPeriod(periodPage);
+    if (subPage >= 0)
+        if (auto *mobile = qobject_cast<Mobile::Shell *>(&window))
+            mobile->openSubPageForShot(subPage);
 
     // 自检参数：--bg-live #RRGGBB 在窗口已经显示之后再切换背景色调，
     // 用来验证「运行中改色调」这条链路（Store::changed → 各页 applyTint）。
@@ -149,6 +169,12 @@ int main(int argc, char *argv[])
                 }
             }
         });
+        // 手机端没有「账户」这类二级页的独立入口，记一笔是主入口。
+        if (auto *mobile = qobject_cast<Mobile::Shell *>(&window)) {
+            mobile->openQuickAdd();
+            QCoreApplication::quit();
+            return 0;
+        }
         if (dialogName == QLatin1String("account"))
             Dialogs::account(&window);
         else if (dialogName == QLatin1String("category"))

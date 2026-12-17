@@ -1,6 +1,7 @@
 <?xml version="1.0"?>
 <!-- LedgerDesk 安卓清单：在 Qt 默认模板基础上只改两处：
-     1. 屏幕方向锁 sensorLandscape（14 页桌面式布局在竖屏下放不下）；
+     1. 屏幕方向锁 sensorPortrait —— v4.0 起手机端是专门的竖屏单列布局
+        （底部导航 + 卡片流），不再复用桌面端的 14 页横屏排版；
      2. 保留 Qt 的全部占位符，由 androiddeployqt 在构建时填入版本号、应用名等。 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.ledgerdesk.ledger"
@@ -27,7 +28,7 @@
             android:configChanges="orientation|uiMode|screenLayout|screenSize|smallestScreenSize|layoutDirection|locale|fontScale|keyboard|keyboardHidden|navigation|mcc|mnc|density"
             android:label="-- %%INSERT_APP_NAME%% --"
             android:launchMode="singleTop"
-            android:screenOrientation="sensorLandscape"
+            android:screenOrientation="sensorPortrait"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

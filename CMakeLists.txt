@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(LedgerDesk VERSION 3.1.0 LANGUAGES CXX)
+project(LedgerDesk VERSION 4.0.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -28,6 +28,9 @@ set(LEDGERDESK_HEADERS
     src/pages/ReportPage.h
     src/pages/Pages.h
     src/pages/MainWindow.h
+    src/mobile/MobileKit.h
+    src/mobile/MobilePages.h
+    src/mobile/MobileShell.h
 )
 
 # 业务核心（主程序与单元测试共用同一份源码，测试测的就是真实实现）。
@@ -52,6 +55,9 @@ set(LEDGERDESK_SOURCES
     src/pages/ReportPage.cpp
     src/pages/Pages.cpp
     src/pages/MainWindow.cpp
+    src/mobile/MobileKit.cpp
+    src/mobile/MobilePages.cpp
+    src/mobile/MobileShell.cpp
 )
 
 # 桌面端用普通可执行文件（Windows 下是 WIN32 子系统，不弹控制台）；
@@ -69,6 +75,7 @@ target_include_directories(LedgerDesk PRIVATE
     src/core
     src/widgets
     src/pages
+    src/mobile
 )
 target_link_libraries(LedgerDesk PRIVATE Qt6::Widgets)
 
@@ -88,7 +95,7 @@ if(ANDROID)
         QT_ANDROID_PACKAGE_NAME "com.ledgerdesk.ledger"
         QT_ANDROID_APP_NAME "LedgerDesk"
         QT_ANDROID_VERSION_NAME "${PROJECT_VERSION}"
-        QT_ANDROID_VERSION_CODE 310
+        QT_ANDROID_VERSION_CODE 400
         QT_ANDROID_MIN_SDK_VERSION 28
         QT_ANDROID_TARGET_SDK_VERSION 35
         QT_ANDROID_PACKAGE_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/android"
