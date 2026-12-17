@@ -43,9 +43,13 @@ Android 竖屏版：
 | --- | --- | --- |
 | ![安卓概览](screenshots/22-android-overview.png) | ![安卓明细](screenshots/23-android-ledger.png) | ![安卓记一笔](screenshots/24-android-add.png) |
 
-| 我的 | 预算 | 年度报告 |
+| 我的 | 预算 | 储蓄目标 |
 | --- | --- | --- |
-| ![安卓我的](screenshots/25-android-profile.png) | ![安卓预算](screenshots/26-android-budget.png) | ![安卓报告](screenshots/28-android-report.png) |
+| ![安卓我的](screenshots/25-android-profile.png) | ![安卓预算](screenshots/26-android-budget.png) | ![安卓目标](screenshots/27-android-goals.png) |
+
+| 统计 | 数字键盘 | 确认框 |
+| --- | --- | --- |
+| ![安卓统计](screenshots/29-android-stats.png) | ![安卓键盘](screenshots/30-android-keypad.png) | ![安卓确认](screenshots/31-android-confirm.png) |
 
 ## 下载
 
@@ -88,21 +92,37 @@ cmake --build build-android
 
 3.1 曾把桌面 14 页布局直接搬到安卓并锁横屏，实机体验很差：卡片带
 `QGraphicsDropShadowEffect`（每帧一次离屏合成，滑动掉帧）、7 列表格只能横向拖、
-侧栏挤在 140dp 里。4.0 把手机界面层整个重写成竖屏形态，业务层一行没改。
+侧栏挤在 140dp 里。4.0 把手机界面层整个重写成竖屏形态，**功能集与桌面端一一对应**，
+业务层一行没改。
 
 | 层 | 桌面端（`src/pages`） | 移动端（`src/mobile`） |
 | --- | --- | --- |
-| 导航 | 左侧 220dp 侧栏，14 个入口 | 底部 5 个入口 + 中间「记一笔」圆钮 |
+| 导航 | 左侧 220dp 侧栏，14 个入口 | 底部 5 个入口（首页 / 账单 / 记账 / 统计 / 我的） |
 | 布局 | 多列卡片 + `QTableWidget` | 单列卡片流 + 自绘 `LedgerDelegate` 列表 |
-| 二级页 | 侧栏直达 | 从「我的」进入，`TopBar` 返回，返回键逐层退出 |
+| 二级页 | 侧栏直达 | 从「我的」进入，顶栏返回 + 安卓返回键逐层退出 |
 | 卡片 | `Card` + 阴影 | `Mobile::Card` 无阴影、1px 描边 |
 | 金额录入 | 键盘输入 | 自绘 3×4 数字键盘（`Mobile::askAmount`） |
+| 筛选 | 4 个下拉框 | 3 个胶囊 → 单选弹层（`Mobile::pickOne`） |
+| 确认框 | 浮在窗口中央的小框 | 整屏半透明遮罩 + 居中卡片（`Mobile::Sheet`） |
 | 方向 | 横屏桌面窗口 | 竖屏（`sensorPortrait`） |
 
-新增文件：`MobileKit.{h,cpp}`（Card / Row / BottomNav / TopBar / Bar / 数字键盘 /
-确认框 / 列表委托）、`MobilePages.{h,cpp}`（概览 / 明细 / 统计 / 我的 / 预算 / 目标 /
-报告 / 基础数据 / 设置 / 汇率 / 关于）、`MobileShell.{h,cpp}`（底部导航 + 二级页栈 +
-返回键）。`main.cpp` 按 `Theme::isPhone()` 二选一装配。
+三条硬规则贯穿整套控件：
+
+1. **可点的东西 ≥ 44dp**（Material 触摸下限）。桌面表单的 38dp 输入框、28dp 标签胶囊、
+   34dp 分段器、30dp 色点在手机上全部抬到 44dp 以上；
+2. **不用 `QGraphicsDropShadowEffect`**——它每帧都要把控件画到离屏缓冲再合成，
+   一屏十几张卡片就是十几次离屏绘制；卡片改 1px 描边；
+3. **一个页面只留一个纵向滚动视口**。列表按内容撑高并关掉自己的滚动条
+   （`fitList`），胶囊组用网格换行而不是横向滚动——嵌套滚动在触屏上会互相抢手势，
+   手指在列表上拖，滚的是列表，滚到头就卡住。
+
+新增文件：`MobileKit.{h,cpp}`（Card / Row / ChipGroup / Segmented / BottomNav /
+TopBar / Bar / 数字键盘 / 确认框 / 单选弹层 / 列表委托）、`MobilePages.{h,cpp}`
+（4 个主页面 + 11 个二级页 + 记账对话框）、`MobileShell.{h,cpp}`（底部导航 +
+二级页切换 + 返回键）。`main.cpp` 按 `Theme::isPhone()` 二选一装配。
+
+二级页全部在构造时建好，之后只在 `QStackedWidget` 里切换，不新建也不销毁控件，
+所以不存在「退出时销毁、再次进入拿到悬空指针」这类问题。
 
 ## 目录结构
 

@@ -7,6 +7,7 @@
 #include <QDialog>
 #include <QDoubleSpinBox>
 #include <QDoubleValidator>
+#include <QFontMetrics>
 #include <QFrame>
 #include <QGridLayout>
 #include <QHBoxLayout>
@@ -24,16 +25,35 @@
 
 namespace {
 
+// 桌面表单控件高 38dp 是给鼠标设计的；手机上统一抬到 46dp（Material 触摸下限之上）。
+int fieldHeight()
+{
+    return Theme::isPhone() ? 46 : 38;
+}
+
 QLabel *cap(const QString &text)
 {
     return makeLabel(text, 12, Theme::TextDim, QFont::Medium);
+}
+
+// 按最终宽度把高度算死的自动换行标签。弹层高度来自布局的 sizeHint，
+// 而 sizeHint 是在「还不知道标签多宽」时算的，自动换行的标签会被算矮、文字被裁。
+QLabel *wrappedBody(const QString &text, int px, const QColor &color, int contentWidth)
+{
+    auto *l = makeLabel(text, px, color);
+    l->setWordWrap(true);
+    const QFontMetrics fm(l->font());
+    const QRect r = fm.boundingRect(QRect(0, 0, qMax(40, contentWidth), 10000),
+                                    Qt::TextWordWrap, text);
+    l->setFixedHeight(r.height() + 2);
+    return l;
 }
 
 QLineEdit *lineInput(const QString &placeholder)
 {
     auto *e = new QLineEdit;
     e->setPlaceholderText(placeholder);
-    e->setFixedHeight(38);
+    e->setFixedHeight(fieldHeight());
     e->setClearButtonEnabled(true);
     return e;
 }
@@ -41,7 +61,7 @@ QLineEdit *lineInput(const QString &placeholder)
 QComboBox *comboInput()
 {
     auto *c = new QComboBox;
-    c->setFixedHeight(38);
+    c->setFixedHeight(fieldHeight());
     c->setCursor(Qt::PointingHandCursor);
     return c;
 }
@@ -52,7 +72,7 @@ QDoubleSpinBox *moneyInput()
     sp->setDecimals(2);
     sp->setRange(0.0, 1e12);
     sp->setSingleStep(10.0);
-    sp->setFixedHeight(38);
+    sp->setFixedHeight(fieldHeight());
     sp->setButtonSymbols(QAbstractSpinBox::NoButtons);
     sp->setAlignment(Qt::AlignRight);
     return sp;
@@ -63,8 +83,8 @@ QPushButton *actionButton(const QString &text, const QString &kind)
     auto *b = new QPushButton(text);
     b->setObjectName(kind);
     b->setCursor(Qt::PointingHandCursor);
-    b->setMinimumHeight(38);
-    b->setMinimumWidth(94);
+    b->setMinimumHeight(fieldHeight());
+    b->setMinimumWidth(Theme::isPhone() ? 104 : 94);
     return b;
 }
 
@@ -73,17 +93,19 @@ QVBoxLayout *shell(QDialog &dlg, const QString &title, const QString &subtitle, 
     dlg.setWindowTitle(title);
     dlg.setModal(true);
     if (Theme::isPhone()) {
-        // 手机横屏可用高度只有约 370dp：表单装进滚动区，对话框固定成接近屏幕大小，
-        // 底部「保存 / 取消」用上下滑动够到（交易、预算、目标等长表单尤其需要）。
-        QScreen *scr = dlg.screen();
-        const QSize avail = scr ? scr->availableGeometry().size() : QSize(914, 411);
-        dlg.setFixedSize(qMin(width + 60, avail.width() - 24), avail.height() - 12);
+        // 手机上可用高度有限：表单装进滚动区，对话框固定成接近屏幕大小，
+        // 「取消 / 保存」钉在滚动区外面的底栏，表单再长按钮也不会被挤出屏幕。
+        // 注意传的是对话框的父窗口：sheetSize 要的是「屏幕 / 手机窗口」的尺寸，
+        // 传 &dlg 会拿到对话框自己还没布局时的默认大小。
+        const QSize avail = Theme::sheetSize(dlg.parentWidget());
+        // 同样做成整屏，避免底下页面的按钮从四周的缝里露出来。
+        dlg.setFixedSize(avail);
         auto *outer = new QVBoxLayout(&dlg);
         outer->setContentsMargins(0, 0, 0, 0);
         auto *area = new QScrollArea;
         area->setFrameShape(QFrame::NoFrame);
         area->setWidgetResizable(true);
-        area->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+        area->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
         auto *content = new QWidget;
         auto *v = new QVBoxLayout(content);
         v->setContentsMargins(20, 14, 20, 14);
@@ -96,9 +118,9 @@ QVBoxLayout *shell(QDialog &dlg, const QString &title, const QString &subtitle, 
         // 记下外层布局：footer() 把「取消 / 保存」钉在滚动区外面的底部，
         // 这样表单再长、校验提示再多，按钮也不会被挤出屏幕。
         dlg.setProperty("ldFooterLayout", QVariant::fromValue<QObject *>(outer));
-        v->addWidget(makeLabel(title, 17, Theme::Text, QFont::Bold));
+        v->addWidget(makeLabel(title, 18, Theme::Text, QFont::Bold));
         if (!subtitle.isEmpty())
-            v->addWidget(makeLabel(subtitle, 11, Theme::TextDim));
+            v->addWidget(makeLabel(subtitle, 12, Theme::TextDim));
         v->addSpacing(2);
         return v;
     }
@@ -138,6 +160,11 @@ QPushButton *footer(QDialog &dlg, QVBoxLayout *v, QLabel *error,
     }
     if (host == v)
         v->addSpacing(4);
+    else
+        // 表单末尾补一个弹性空隙。内容控件会被滚动区拉伸到视口高度，
+        // 如果表单里没有一个「能吃掉多余空间」的项，QVBoxLayout 会把多余高度
+        // 平摊给每一个标签和输入框——手机上就是把整张表单撑得稀稀拉拉。
+        v->addStretch(1);
     auto *row = new QHBoxLayout;
     row->setSpacing(10);
     if (host != v)
@@ -224,7 +251,7 @@ bool Dialogs::transaction(QWidget *parent, const Transaction *edit, TxType prese
     v->addWidget(cap(QStringLiteral("金额")));
     auto *amountBox = new QFrame;
     amountBox->setObjectName(QStringLiteral("amountBox"));
-    amountBox->setFixedHeight(58);
+    amountBox->setFixedHeight(Theme::isPhone() ? 64 : 58);
     amountBox->setStyleSheet(QStringLiteral(
         "QFrame#amountBox{background:%1;border:1px solid %2;border-radius:12px;}"
         "QLineEdit{background:transparent;border:none;font-size:24px;font-weight:600;"
@@ -280,7 +307,7 @@ bool Dialogs::transaction(QWidget *parent, const Transaction *edit, TxType prese
     auto *whenEdit = new QDateTimeEdit(edit ? edit->time : QDateTime::currentDateTime());
     whenEdit->setCalendarPopup(true);
     whenEdit->setDisplayFormat(QStringLiteral("yyyy年M月d日 HH:mm"));
-    whenEdit->setFixedHeight(38);
+    whenEdit->setFixedHeight(fieldHeight());
     whenCol->addWidget(cap(QStringLiteral("日期时间")));
     whenCol->addWidget(whenEdit);
 
@@ -310,7 +337,7 @@ bool Dialogs::transaction(QWidget *parent, const Transaction *edit, TxType prese
         b->setCursor(Qt::PointingHandCursor);
         b->setStyleSheet(chipStyle());
         b->setChecked(edit && edit->tagIds.contains(tag.id));
-        b->setMinimumHeight(28);
+        b->setMinimumHeight(Theme::isPhone() ? 44 : 28);
         tagGrid->addWidget(b, tagIndex / 4, tagIndex % 4);
         tagButtons.append({tag.id, b});
         ++tagIndex;
@@ -691,7 +718,7 @@ bool Dialogs::scheduled(QWidget *parent, const Scheduled *edit)
     auto *dateEdit = new QDateEdit(edit ? edit->nextDate : QDate::currentDate().addDays(1));
     dateEdit->setCalendarPopup(true);
     dateEdit->setDisplayFormat(QStringLiteral("yyyy年M月d日"));
-    dateEdit->setFixedHeight(38);
+    dateEdit->setFixedHeight(fieldHeight());
     dateCol->addWidget(cap(QStringLiteral("下次日期")));
     dateCol->addWidget(dateEdit);
     freqRow->addLayout(freqCol, 1);
@@ -847,7 +874,7 @@ bool Dialogs::goal(QWidget *parent, const SavingsGoal *edit)
     auto *deadlineEdit = new QDateEdit;
     deadlineEdit->setCalendarPopup(true);
     deadlineEdit->setDisplayFormat(QStringLiteral("yyyy-MM-dd"));
-    deadlineEdit->setFixedHeight(38);
+    deadlineEdit->setFixedHeight(fieldHeight());
     // 截止日期不能早于创建日期：新建目标时即「今天」。
     deadlineEdit->setMinimumDate((edit && edit->created.isValid()) ? edit->created : today);
     deadlineEdit->setDate(edit ? edit->deadline : today.addDays(180));
@@ -957,7 +984,7 @@ bool Dialogs::rate(QWidget *parent, const QString &code)
     spin->setDecimals(4);
     spin->setRange(0.0001, 100000.0);
     spin->setValue(current);
-    spin->setFixedHeight(40);
+    spin->setFixedHeight(fieldHeight());
     spin->setButtonSymbols(QAbstractSpinBox::NoButtons);
     spin->setSuffix(QStringLiteral("  ") + code);
     spin->setAlignment(Qt::AlignRight);
@@ -980,26 +1007,37 @@ bool Dialogs::confirm(QWidget *parent, const QString &title, const QString &text
     QDialog dlg(parent);
     dlg.setWindowTitle(title);
     dlg.setModal(true);
-    dlg.setMinimumWidth(400);
+    int phoneW = 0;
+    if (Theme::isPhone()) {
+        // 手机上确认框按可用宽度收窄，两个按钮各占一半、指尖好按。
+        phoneW = qMin(380, Theme::sheetSize(dlg.parentWidget()).width() - 32);
+        dlg.setFixedWidth(phoneW);
+    } else {
+        dlg.setMinimumWidth(400);
+    }
     auto *v = new QVBoxLayout(&dlg);
     v->setContentsMargins(26, 24, 26, 20);
     v->setSpacing(10);
 
     v->addWidget(makeLabel(title, 17, Theme::Text, QFont::Bold));
-    auto *body = makeLabel(text, 13, Theme::TextDim);
-    body->setWordWrap(true);
-    v->addWidget(body);
+    v->addWidget(phoneW > 0 ? wrappedBody(text, 13, Theme::TextDim, phoneW - 52)
+                            : makeLabel(text, 13, Theme::TextDim));
     v->addSpacing(8);
 
     auto *row = new QHBoxLayout;
     row->setSpacing(10);
-    row->addStretch(1);
     auto *cancel = actionButton(QStringLiteral("取消"), QStringLiteral("ghost"));
     auto *ok = actionButton(acceptText, danger ? QStringLiteral("danger") : QStringLiteral("primary"));
     QObject::connect(cancel, &QPushButton::clicked, &dlg, &QDialog::reject);
     QObject::connect(ok, &QPushButton::clicked, &dlg, &QDialog::accept);
-    row->addWidget(cancel);
-    row->addWidget(ok);
+    if (Theme::isPhone()) {
+        row->addWidget(cancel, 1);
+        row->addWidget(ok, 1);
+    } else {
+        row->addStretch(1);
+        row->addWidget(cancel);
+        row->addWidget(ok);
+    }
     v->addLayout(row);
 
     return dlg.exec() == QDialog::Accepted;

@@ -44,7 +44,8 @@ enum class Kind {
     Repeat,
     Folder,
     Settings,
-    Palette
+    Palette,
+    Backspace
 };
 
 // Draws a 1.8px line icon scaled into `rect`.

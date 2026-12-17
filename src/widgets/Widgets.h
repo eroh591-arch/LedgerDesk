@@ -199,8 +199,11 @@ protected:
 private:
     int indexAt(const QPoint &pos) const;
     QColor colorAt(int i) const;
+    int rows() const { return (palette_.size() + perRow_ - 1) / perRow_; }
     QVector<QColor> palette_;
     QColor current_;
+    int cell_ = 30;      // 每格边长（dp）
+    int perRow_ = 12;    // 每行几个
 };
 
 // ---------------------------------------------------------------------------

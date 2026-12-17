@@ -1,16 +1,13 @@
 #include "MobileShell.h"
 
 #include <QApplication>
-#include <QHBoxLayout>
 #include <QKeyEvent>
-#include <QLabel>
-#include <QPushButton>
 #include <QStackedWidget>
 #include <QVBoxLayout>
 
-#include "Icons.h"
 #include "MobileKit.h"
 #include "MobilePages.h"
+#include "Model.h"
 #include "Theme.h"
 
 namespace Mobile {
@@ -22,190 +19,163 @@ Shell::Shell(QWidget *parent) : QMainWindow(parent)
 
     auto *root = new QWidget;
     root->setObjectName(QStringLiteral("MobileRoot"));
-    root->setStyleSheet(QStringLiteral("QWidget#MobileRoot{background:%1;}")
-                            .arg(Theme::bgColor().name()));
+    applyCanvas(root);
     auto *layout = new QVBoxLayout(root);
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(0);
 
     stack_ = new QStackedWidget;
-    stack_->setStyleSheet(QStringLiteral("QStackedWidget{background:%1;}")
-                              .arg(Theme::bgColor().name()));
+    stack_->setObjectName(QStringLiteral("MobileStack"));
+    applyCanvas(stack_);
 
-    // ---- 5 个主页面 ----
-    auto *dashboard = new DashboardPage;
-    auto *ledger = new LedgerPage;
-    ledger_ = ledger;
-    auto *stats = new StatsPage;
-    auto *profile = new ProfilePage;
-
-    // 中间的「记一笔」不是页面，点它直接弹交易编辑框，弹完停在原页面。
-    auto *placeholder = new QWidget;
+    // ---- 4 个主页面 + 底部导航 ----
     mainHost_ = new QWidget;
     auto *mainLayout = new QVBoxLayout(mainHost_);
     mainLayout->setContentsMargins(0, 0, 0, 0);
     mainLayout->setSpacing(0);
-    auto *pages = new QStackedWidget;
-    pages->addWidget(dashboard);   // 0 概览
-    pages->addWidget(ledger);      // 1 明细
-    pages->addWidget(stats);       // 2 统计
-    pages->addWidget(profile);     // 3 我的
-    tabs_ = pages;
-    mainLayout->addWidget(pages, 1);
-    Q_UNUSED(placeholder);
+
+    tabs_ = new QStackedWidget;
+    dashboard_ = new DashboardPage;
+    ledger_ = new LedgerPage;
+    stats_ = new StatsPage;
+    profile_ = new ProfilePage;
+    tabs_->addWidget(dashboard_);   // 0 首页
+    tabs_->addWidget(ledger_);      // 1 账单
+    tabs_->addWidget(stats_);       // 2 统计
+    tabs_->addWidget(profile_);     // 3 我的
+    mainLayout->addWidget(tabs_, 1);
 
     nav_ = new BottomNav;
     mainLayout->addWidget(nav_);
-
     stack_->addWidget(mainHost_);
     layout->addWidget(stack_, 1);
     setCentralWidget(root);
 
-    connect(nav_, &BottomNav::activated, this, [this, ledger](int index) {
+    // ---- 11 个二级页：一次建好，之后只在栈里切 ----
+    subs_ = {
+        new BudgetPage,
+        new GoalsPage,
+        new ReportPage,
+        new AccountsPage,
+        new CategoriesPage,
+        new TagsPage,
+        new TemplatesPage,
+        new ScheduledPage,
+        new SettingsPage,
+        new RatesPage,
+        new AboutPage,
+    };
+    for (SubPage *page : subs_) {
+        connect(page, &SubPage::backRequested, this, &Shell::closeSub);
+        stack_->addWidget(page);
+    }
+
+    // ---- 底部导航 ----
+    connect(nav_, &BottomNav::activated, this, [this](int index) {
         if (index == 2) {
-            // 中间按钮：记一笔，不切页。
-            ledger->openEditor(nullptr);
+            // 中间圆钮是「记账」，不切页，直接弹编辑框。
+            ledger_->openEditor(nullptr);
             return;
         }
         activateTab(index);
     });
     nav_->setCurrent(0);
-    pages->setCurrentIndex(0);
+    tabs_->setCurrentIndex(0);
 
-    // ---- 二级页面 ----
-    auto *budgets = new BudgetPage;
-    auto *goals = new GoalsPage;
-    auto *report = new ReportPage;
-    auto *accounts = new DataListPage(DataListPage::Accounts);
-    auto *categories = new DataListPage(DataListPage::Categories);
-    auto *tags = new DataListPage(DataListPage::Tags);
-    auto *templates = new DataListPage(DataListPage::Templates);
-    auto *scheduled = new DataListPage(DataListPage::ScheduledItems);
-    auto *settings = new SettingsPage;
-    auto *rates = new RatesPage;
-    auto *about = new AboutPage;
+    // ---- 首页 ----
+    connect(dashboard_, &DashboardPage::ledgerRequested, this, [this] {
+        ledger_->clearRange();
+        activateTab(1);
+    });
+    connect(dashboard_, &DashboardPage::periodRequested, this, [this](int period) {
+        const QDate today = QDate::currentDate();
+        static const char *names[] = {"今天", "本周", "本月", "今年"};
+        DateRange range;
+        switch (period) {
+        case 0: range = Store::dayRange(today); break;
+        case 1: range = Store::weekRange(today); break;
+        case 3: range = Store::yearRange(today.year()); break;
+        default: range = Store::monthRange(today); break;
+        }
+        ledger_->showRange(QString::fromUtf8(names[period]), range);
+        activateTab(1);
+    });
+    connect(dashboard_, &DashboardPage::templateRequested, this, &Shell::useTemplate);
+    connect(dashboard_, &DashboardPage::editRequested, this, &Shell::editTransaction);
+    connect(dashboard_, &DashboardPage::templatesRequested, this, [this] { openSub(SubTemplates); });
 
-    subPageTemplates_ = {budgets, goals, report, accounts, categories, tags,
-                         templates, scheduled, settings, rates, about};
+    // ---- 我的 ----
+    connect(profile_, &ProfilePage::openSub, this, &Shell::openSub);
 
-    connect(profile, &ProfilePage::openBudgets, this, [this, budgets] {
-        pushSubPage(wrapSubPage(QStringLiteral("预算管理"), budgets));
-    });
-    connect(profile, &ProfilePage::openGoals, this, [this, goals] {
-        pushSubPage(wrapSubPage(QStringLiteral("储蓄目标"), goals));
-    });
-    connect(profile, &ProfilePage::openReport, this, [this, report] {
-        pushSubPage(wrapSubPage(QStringLiteral("年度报告"), report));
-    });
-    connect(profile, &ProfilePage::openAccounts, this, [this, accounts] {
-        pushSubPage(wrapSubPage(QStringLiteral("账户"), accounts));
-    });
-    connect(profile, &ProfilePage::openCategories, this, [this, categories] {
-        pushSubPage(wrapSubPage(QStringLiteral("交易分类"), categories));
-    });
-    connect(profile, &ProfilePage::openTags, this, [this, tags] {
-        pushSubPage(wrapSubPage(QStringLiteral("交易标签"), tags));
-    });
-    connect(profile, &ProfilePage::openTemplates, this, [this, templates] {
-        pushSubPage(wrapSubPage(QStringLiteral("交易模板"), templates));
-    });
-    connect(profile, &ProfilePage::openScheduled, this, [this, scheduled] {
-        pushSubPage(wrapSubPage(QStringLiteral("定时交易"), scheduled));
-    });
-    connect(profile, &ProfilePage::openSettings, this, [this, settings] {
-        pushSubPage(wrapSubPage(QStringLiteral("设置"), settings));
-    });
-    connect(profile, &ProfilePage::openRates, this, [this, rates] {
-        pushSubPage(wrapSubPage(QStringLiteral("汇率与货币"), rates));
-    });
-    connect(profile, &ProfilePage::openAbout, this, [this, about] {
-        pushSubPage(wrapSubPage(QStringLiteral("关于"), about));
-    });
+    // ---- 模板页的「用」 ----
+    if (auto *tpl = qobject_cast<TemplatesPage *>(subs_.value(SubTemplates)))
+        connect(tpl, &TemplatesPage::useRequested, this, &Shell::useTemplate);
 
-    // 概览页的「查看明细」：切到明细 tab。
-    connect(dashboard, &DashboardPage::ledgerRequested, this, [this] { activateTab(1); });
-    // 明细页改动后让概览 / 统计刷新（它们都接了 Store::changed，这里只是保险）。
-    connect(ledger, &LedgerPage::changed, this, [] {});
-
-    // 数据变了（改主题色 / 清空交易）：重刷整窗样式表。
+    // ---- 数据变了（改主题色 / 换货币 / 清空交易）：重刷整窗样式与画布色 ----
     connect(Store::instance(), &Store::changed, this, [this] {
         if (qApp)
-            qApp->setStyleSheet(Theme::styleSheet());
-        auto *rootWidget = centralWidget();
-        if (rootWidget)
-            rootWidget->setStyleSheet(QStringLiteral("QWidget#MobileRoot{background:%1;}")
-                                          .arg(Theme::bgColor().name()));
-        if (stack_)
-            stack_->setStyleSheet(QStringLiteral("QStackedWidget{background:%1;}")
-                                      .arg(Theme::bgColor().name()));
-        update();
+            qApp->setStyleSheet(phoneStyleSheet());
+        refreshCanvas(this);
     });
-}
-
-QWidget *Shell::wrapSubPage(const QString &title, QWidget *page, QWidget *action)
-{
-    // 每次进入都新建一个外壳（顶栏 + 内容），但内容控件 page 是复用的常驻实例：
-    // 退出时只销毁外壳，把 page 取回来交给下一次进入复用。
-    auto *host = new QWidget;
-    auto *v = new QVBoxLayout(host);
-    v->setContentsMargins(0, 0, 0, 0);
-    v->setSpacing(0);
-
-    auto *bar = new TopBar(title, true);
-    if (action)
-        bar->setAction(action);
-    connect(bar, &TopBar::backRequested, this, &Shell::popSubPage);
-    v->addWidget(bar);
-    page->setParent(host);
-    v->addWidget(page, 1);
-    host->setProperty("ldPage", QVariant::fromValue<QObject *>(page));
-    return host;
-}
-
-void Shell::pushSubPage(QWidget *page)
-{
-    if (!page)
-        return;
-    subPages_ << page;
-    stack_->addWidget(page);
-    stack_->setCurrentWidget(page);
-}
-
-void Shell::popSubPage()
-{
-    if (subPages_.isEmpty())
-        return;
-    QWidget *page = subPages_.takeLast();
-    stack_->setCurrentWidget(mainHost_);
-    stack_->removeWidget(page);
-    // 先把内容控件从外壳里摘出来（它是 subPageTemplates_ 里的常驻实例，
-    // 下次进入还要复用），再销毁外壳本身。
-    if (QObject *o = page->property("ldPage").value<QObject *>())
-        if (auto *content = qobject_cast<QWidget *>(o))
-            content->setParent(nullptr);
-    page->deleteLater();
-}
-
-void Shell::showTab(int index)
-{
-    // 自检入口：直接按页面下标切（0 概览 / 1 明细 / 2 统计 / 3 我的），
-    // 不经过底部导航的下标映射——那里 2 号位是「记一笔」按钮，没有对应页面。
-    if (!tabs_ || index < 0 || index >= tabs_->count())
-        return;
-    tabs_->setCurrentIndex(index);
-    if (nav_)
-        nav_->setCurrent(index >= 2 ? index + 1 : index);
 }
 
 void Shell::activateTab(int index)
 {
     if (!tabs_ || !nav_ || index < 0 || index > 4 || index == 2)
         return;
-    // 底部 5 个入口里，中间那个（2）是「记一笔」按钮，不占页面；
+    // 底部 5 个入口里，中间那个（2）是「记账」按钮，不占页面；
     // 其余 4 个依次对应 0 / 1 / 2 / 3 号页面。
+    if (openSub_ >= 0)
+        closeSub();
     const int target = index > 2 ? index - 1 : index;
     tabs_->setCurrentIndex(target);
     nav_->setCurrent(index);
+}
+
+void Shell::openSub(int index)
+{
+    if (index < 0 || index >= subs_.size())
+        return;
+    openSub_ = index;
+    stack_->setCurrentWidget(subs_.at(index));
+    subs_.at(index)->reload();
+}
+
+void Shell::closeSub()
+{
+    if (openSub_ < 0)
+        return;
+    openSub_ = -1;
+    stack_->setCurrentWidget(mainHost_);
+}
+
+void Shell::editTransaction(int id)
+{
+    ledger_->openEditorById(id);
+}
+
+void Shell::useTemplate(int templateId)
+{
+    Store *s = Store::instance();
+    for (const auto &t : s->templates()) {
+        if (t.id != templateId)
+            continue;
+        ledger_->openEditorForTemplate(t);
+        return;
+    }
+}
+
+void Shell::showTab(int index)
+{
+    // 自检入口：直接按页面下标切（0 首页 / 1 账单 / 2 统计 / 3 我的），
+    // 不经过底部导航的下标映射——那里 2 号位是「记账」按钮，没有对应页面。
+    if (!tabs_ || index < 0 || index >= tabs_->count())
+        return;
+    if (openSub_ >= 0)
+        closeSub();
+    tabs_->setCurrentIndex(index);
+    if (nav_)
+        nav_->setCurrent(index >= 2 ? index + 1 : index);
 }
 
 void Shell::openQuickAdd()
@@ -216,20 +186,14 @@ void Shell::openQuickAdd()
 
 void Shell::openSubPageForShot(int index)
 {
-    if (index < 0 || index >= subPageTemplates_.size())
-        return;
-    static const char *titles[] = {"预算管理", "储蓄目标", "年度报告", "账户",
-                                   "交易分类", "交易标签", "交易模板", "定时交易",
-                                   "设置", "汇率与货币", "关于"};
-    QWidget *page = subPageTemplates_.at(index);
-    pushSubPage(wrapSubPage(QString::fromUtf8(titles[index]), page));
+    openSub(index);
 }
 
 void Shell::keyPressEvent(QKeyEvent *e)
 {
     if (e->key() == Qt::Key_Back) {
-        if (!subPages_.isEmpty()) {
-            popSubPage();
+        if (openSub_ >= 0) {
+            closeSub();
             e->accept();
             return;
         }

@@ -4,6 +4,7 @@
 #include <QFont>
 #include <QList>
 #include <QMargins>
+#include <QSize>
 #include <QString>
 #include <QWidget>
 
@@ -39,6 +40,13 @@ bool isPhone();
 
 // 页面外边距：桌面 28/22/28/28，手机收紧到 14/12/14/16，把宽度让给内容。
 QMargins pageMargins();
+
+// 弹层（对话框）可用的尺寸。
+//   安卓：屏幕可用区域；
+//   桌面自检（LEDGERDESK_PHONE=1）：那个手机尺寸小窗口的大小——直接读屏幕会得到
+//   1920x1080，弹层铺满显示器，截图完全失真。
+// 桌面端不使用这个函数。
+QSize sheetSize(QWidget *parent);
 
 // ---- display currency -------------------------------------------------
 QString symbol();

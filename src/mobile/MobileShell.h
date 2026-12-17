@@ -3,9 +3,15 @@
 // ---------------------------------------------------------------------------
 // 手机端主壳（v4.0）
 //
-// 布局：QStackedWidget 装 5 个主页面 + 若干二级页面，底部固定 BottomNav。
-// 二级页面（预算 / 目标 / 报告 / 基础数据 / 设置 / 汇率 / 关于）从「我的」
-// 进去，顶部用 TopBar 的返回按钮退回，和主流记账 App 的导航习惯一致。
+// 结构：
+//   root
+//   ├─ stack（QStackedWidget）
+//   │   ├─ mainHost = 4 个主页面 + BottomNav
+//   │   └─ 11 个二级页（每个都是常驻的 SubPage，自己带顶栏）
+//   └─ （没有别的层了——页面里不再新建 / 销毁控件）
+//
+// 二级页全部在构造时建好，之后只在栈里切换，所以不存在「退出时销毁、
+// 再次进入时拿到悬空指针」这类问题；数据刷新由 SubPage::reload() 负责。
 // ---------------------------------------------------------------------------
 
 #include <QMainWindow>
@@ -16,7 +22,11 @@ class QStackedWidget;
 namespace Mobile {
 
 class BottomNav;
-class TopBar;
+class DashboardPage;
+class LedgerPage;
+class ProfilePage;
+class StatsPage;
+class SubPage;
 
 class Shell : public QMainWindow
 {
@@ -24,31 +34,34 @@ class Shell : public QMainWindow
 public:
     explicit Shell(QWidget *parent = nullptr);
 
-    // 截图 / 自检用：切到指定主页面（0~4，与底部导航的下标一致）。
+    // 自检 / 截图用：切到指定主页面（0 概览 / 1 账单 / 2 统计 / 3 我的）。
     void showTab(int index);
-    // 截图 / 自检用：直接弹出「记一笔」对话框。
+    // 自检 / 截图用：直接弹出「记一笔」。
     void openQuickAdd();
-    // 截图 / 自检用：直接打开第 index 个二级页面（顺序同 ProfilePage 的入口）。
+    // 自检 / 截图用：打开第 index 个二级页（顺序同 SubPageOrder）。
     void openSubPageForShot(int index);
 
 protected:
-    // 安卓返回键：有二级页面就退一层，在主页面就退到后台而不是结束进程。
+    // 安卓返回键：二级页退一层，在主页面就退到后台而不是结束进程。
     void keyPressEvent(QKeyEvent *e) override;
 
 private:
-    // 把某个二级页面推到栈顶（自动补一个带返回按钮的 TopBar）。
-    QWidget *wrapSubPage(const QString &title, QWidget *page, QWidget *action = nullptr);
-    void pushSubPage(QWidget *page);
-    void popSubPage();
     void activateTab(int index);
+    void openSub(int index);
+    void closeSub();
+    void editTransaction(int id);
+    void useTemplate(int templateId);
 
     QStackedWidget *stack_ = nullptr;
+    QStackedWidget *tabs_ = nullptr;
     BottomNav *nav_ = nullptr;
     QWidget *mainHost_ = nullptr;
-    QStackedWidget *tabs_ = nullptr;
-    class LedgerPage *ledger_ = nullptr;
-    QVector<class QWidget *> subPageTemplates_;
-    QVector<QWidget *> subPages_;
+    DashboardPage *dashboard_ = nullptr;
+    LedgerPage *ledger_ = nullptr;
+    StatsPage *stats_ = nullptr;
+    ProfilePage *profile_ = nullptr;
+    QVector<SubPage *> subs_;
+    int openSub_ = -1;
 };
 
 } // namespace Mobile

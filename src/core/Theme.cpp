@@ -2,8 +2,10 @@
 
 #include <QFontMetrics>
 #include <QGraphicsDropShadowEffect>
+#include <QGuiApplication>
 #include <QLocale>
 #include <QPainter>
+#include <QScreen>
 
 #include <cmath>
 
@@ -117,6 +119,21 @@ bool isPhone()
 QMargins pageMargins()
 {
     return isPhone() ? QMargins(14, 12, 14, 16) : QMargins(28, 22, 28, 28);
+}
+
+QSize sheetSize(QWidget *parent)
+{
+#ifdef Q_OS_ANDROID
+    QScreen *scr = parent ? parent->screen() : QGuiApplication::primaryScreen();
+    if (scr)
+        return scr->availableGeometry().size();
+    return QSize(411, 800);
+#else
+    QWidget *w = parent ? parent->window() : nullptr;
+    if (w && w->width() > 0 && w->height() > 0)
+        return w->size();
+    return QSize(411, 800);
+#endif
 }
 
 QString symbol() { return g_symbol; }

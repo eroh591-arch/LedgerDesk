@@ -454,7 +454,8 @@ SegmentedControl::SegmentedControl(const QStringList &items, QWidget *parent)
     : QWidget(parent), items_(items)
 {
     setCursor(Qt::PointingHandCursor);
-    setFixedHeight(34);
+    // 34dp 是给鼠标的；手机上抬到 44dp（触摸下限），否则手指很难点中分段。
+    setFixedHeight(Theme::isPhone() ? 44 : 34);
     setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
 }
 
@@ -540,7 +541,13 @@ ColorPicker::ColorPicker(QWidget *parent) : QWidget(parent)
                 QColor("#6E8FA6"), QColor("#A78A6E"), QColor("#9C9C7C"), QColor("#A9A196")};
     current_ = colorAt(0);
     setCursor(Qt::PointingHandCursor);
-    setFixedHeight(28);
+    // 桌面一行 12 个 30dp 的小圆点；手机上 30dp 的色点手指点不准，
+    // 改成 6 列 × 2 行、每格 48dp 的方块。
+    if (Theme::isPhone()) {
+        cell_ = 48;
+        perRow_ = 6;
+    }
+    setFixedHeight(rows() * cell_);
 }
 
 void ColorPicker::setColor(const QColor &c)
@@ -549,11 +556,15 @@ void ColorPicker::setColor(const QColor &c)
     update();
 }
 
-QSize ColorPicker::sizeHint() const { return {int(palette_.size()) * 30, 28}; }
+QSize ColorPicker::sizeHint() const { return {perRow_ * cell_, rows() * cell_}; }
 
 int ColorPicker::indexAt(const QPoint &pos) const
 {
-    const int idx = pos.x() / 30;
+    const int col = pos.x() / cell_;
+    const int row = pos.y() / cell_;
+    if (col < 0 || col >= perRow_ || row < 0)
+        return -1;
+    const int idx = row * perRow_ + col;
     if (idx < 0 || idx >= palette_.size())
         return -1;
     return idx;
@@ -583,7 +594,11 @@ void ColorPicker::paintEvent(QPaintEvent *)
     QPainter p(this);
     p.setRenderHint(QPainter::Antialiasing);
     for (int i = 0; i < palette_.size(); ++i) {
-        const QRectF r(i * 30 + 4, 4, 20, 20);
+        const int col = i % perRow_;
+        const int row = i / perRow_;
+        const qreal inset = Theme::isPhone() ? 9 : 4;
+        const QRectF r(col * cell_ + inset, row * cell_ + inset,
+                       cell_ - 2 * inset, cell_ - 2 * inset);
         p.setPen(Qt::NoPen);
         p.setBrush(colorAt(i));
         p.drawEllipse(r);

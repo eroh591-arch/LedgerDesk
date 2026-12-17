@@ -1,5 +1,6 @@
 #include "Dialogs.h"
 #include "MainWindow.h"
+#include "MobileKit.h"
 #include "MobileShell.h"
 
 #include "Model.h"
@@ -67,7 +68,7 @@ int main(int argc, char *argv[])
     QApplication::setOrganizationDomain(QStringLiteral("ledgerdesk.local"));
     QApplication::setApplicationName(QStringLiteral("LedgerDesk"));
     QApplication::setApplicationDisplayName(QStringLiteral("LedgerDesk"));
-    QApplication::setApplicationVersion(QStringLiteral("3.0.0"));
+    QApplication::setApplicationVersion(QStringLiteral("4.0.0"));
 
     // 截图 / 自检用的隐藏参数：--shot <png> [--page N] [--size WxH]
     QString shotPath;
@@ -119,7 +120,8 @@ int main(int argc, char *argv[])
     if (clearFirst)
         store->clearTransactions();
     // 样式表要在数据加载之后应用：背景色调是存在数据文件里的。
-    app.setStyleSheet(Theme::styleSheet());
+    // 手机端多叠一份「触摸尺寸」样式：下拉项 / 菜单项 / 日历格子放大到手指能点中。
+    app.setStyleSheet(Theme::isPhone() ? Mobile::phoneStyleSheet() : Theme::styleSheet());
 
     // 手机端（Android，或桌面端设置 LEDGERDESK_PHONE=1 自检）走 Mobile::Shell：
     // 底部导航 + 单列卡片；桌面端走原来的 MainWindow：侧栏 + 多列卡片 + 表格。
@@ -171,9 +173,37 @@ int main(int argc, char *argv[])
         });
         // 手机端没有「账户」这类二级页的独立入口，记一笔是主入口。
         if (auto *mobile = qobject_cast<Mobile::Shell *>(&window)) {
+            if (dialogName == QLatin1String("keypad")) {
+                // 数字键盘是「记一笔」里再点「输入」才弹的，单独截一张。
+                QTimer::singleShot(300, &app, [&window] {
+                    Mobile::askAmount(&window, QStringLiteral("输入金额"),
+                                      QStringLiteral("最多两位小数"), 0.0);
+                });
+                QTimer::singleShot(1100, &app, [shotPath] {
+                    for (QWidget *w : QApplication::topLevelWidgets()) {
+                        if (auto *d = qobject_cast<QDialog *>(w); d && d->isVisible()) {
+                            d->grab().save(shotPath);
+                            d->reject();
+                            return;
+                        }
+                    }
+                    QCoreApplication::quit();
+                });
+                return app.exec();
+            }
             mobile->openQuickAdd();
-            QCoreApplication::quit();
-            return 0;
+            QTimer::singleShot(900, &app, [shotPath] {
+                for (QWidget *w : QApplication::topLevelWidgets()) {
+                    if (auto *d = qobject_cast<QDialog *>(w); d && d->isVisible()) {
+                        d->grab().save(shotPath);
+                        d->reject();
+                        QCoreApplication::quit();
+                        return;
+                    }
+                }
+                QCoreApplication::quit();
+            });
+            return app.exec();
         }
         if (dialogName == QLatin1String("account"))
             Dialogs::account(&window);

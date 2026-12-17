@@ -397,6 +397,20 @@ void paint(QPainter *p, Kind kind, const QRectF &rect, const QColor &color,
         p->setBrush(Qt::NoBrush);
         break;
     }
+    case Kind::Backspace: {
+        // 退格：左尖五边形 + 中间一个叉。
+        QPainterPath body;
+        body.moveTo(2.6, 12);
+        body.lineTo(8.2, 5.6);
+        body.lineTo(21.0, 5.6);
+        body.lineTo(21.0, 18.4);
+        body.lineTo(8.2, 18.4);
+        body.closeSubpath();
+        p->drawPath(body);
+        L(11.6, 9.4, 16.6, 14.6);
+        L(16.6, 9.4, 11.6, 14.6);
+        break;
+    }
     }
 
     p->restore();
