@@ -1,28 +1,29 @@
-[00:30:19] 启动进程 pid=3108
-[00:30:23] 主窗口 hwnd=1902782
-[00:30:23] 窗口尺寸 1455x957（物理像素）
-[00:30:23] 按钮中心 y（物理）: [181, 235, 289, 343, 457, 511, 565, 619, 673, 787, 841, 895]
-[00:30:23] t=0s cycles=1 ws=77.5MB handles=730 alive=True
-[00:30:54] t=30s cycles=32 ws=85.2MB handles=728 alive=True
-[00:31:24] t=60s cycles=63 ws=82.3MB handles=728 alive=True
-[00:31:54] t=91s cycles=94 ws=83.1MB handles=724 alive=True
-[00:32:24] t=121s cycles=125 ws=83.2MB handles=720 alive=True
-[00:32:55] t=151s cycles=156 ws=85.8MB handles=718 alive=True
-[00:33:25] t=182s cycles=187 ws=84.3MB handles=718 alive=True
-[00:33:55] t=212s cycles=218 ws=80.6MB handles=718 alive=True
-[00:34:25] t=242s cycles=249 ws=85.9MB handles=718 alive=True
-[00:34:55] t=272s cycles=280 ws=82.0MB handles=718 alive=True
-[00:35:26] t=303s cycles=311 ws=84.0MB handles=718 alive=True
-[00:35:56] t=333s cycles=342 ws=85.0MB handles=718 alive=True
-[00:36:26] t=363s cycles=373 ws=85.4MB handles=726 alive=True
-[00:36:57] t=394s cycles=404 ws=87.5MB handles=726 alive=True
-[00:37:27] t=424s cycles=435 ws=82.4MB handles=726 alive=True
-[00:37:57] t=454s cycles=466 ws=86.4MB handles=726 alive=True
-[00:38:27] t=484s cycles=497 ws=83.0MB handles=718 alive=True
-[00:38:58] t=515s cycles=528 ws=84.2MB handles=718 alive=True
-[00:39:28] t=545s cycles=559 ws=82.1MB handles=718 alive=True
-[00:39:58] t=575s cycles=590 ws=85.4MB handles=718 alive=True
-[00:40:29] t=605s cycles=621 ws=75.0MB handles=678 alive=True
-[00:40:43] 结束采样 ws=75.0MB handles=678
-[00:40:43] 总时长 620s，点击循环 635 次，峰值内存 87.5MB，最低内存 75.0MB
-[00:40:43] RESULT: PASS
+[16:52:53] 启动进程 pid=12632
+[16:52:57] 主窗口 hwnd=1246742
+[16:52:57] 窗口尺寸 1455x957（物理像素）
+[16:52:57] 按钮中心 y（物理）: [157, 211, 265, 319, 373, 427, 517, 571, 625, 679, 733, 823, 877, 931]
+[16:52:57] 导航页：0 概览 1 交易详情 2 统计分析 3 预算管理 4 储蓄目标 5 年度报告 6 账户 7 分类 8 标签 9 模板 10 定时交易 11 设置 12 汇率 13 关于
+[16:52:58] t=0s cycles=1 ws=80.2MB handles=752 alive=True
+[16:53:28] t=30s cycles=32 ws=91.9MB handles=750 alive=True
+[16:53:58] t=60s cycles=63 ws=92.9MB handles=750 alive=True
+[16:54:28] t=91s cycles=94 ws=97.4MB handles=746 alive=True
+[16:54:58] t=121s cycles=125 ws=97.3MB handles=742 alive=True
+[16:55:28] t=151s cycles=156 ws=95.7MB handles=740 alive=True
+[16:55:58] t=181s cycles=187 ws=95.7MB handles=740 alive=True
+[16:56:29] t=211s cycles=218 ws=93.7MB handles=740 alive=True
+[16:56:59] t=241s cycles=249 ws=97.4MB handles=740 alive=True
+[16:57:29] t=271s cycles=280 ws=97.2MB handles=740 alive=True
+[16:57:59] t=301s cycles=311 ws=98.7MB handles=740 alive=True
+[16:58:29] t=331s cycles=342 ws=94.3MB handles=740 alive=True
+[16:59:00] t=362s cycles=373 ws=99.6MB handles=748 alive=True
+[16:59:30] t=392s cycles=404 ws=97.8MB handles=748 alive=True
+[17:00:00] t=422s cycles=435 ws=123.7MB handles=748 alive=True
+[17:00:30] t=452s cycles=466 ws=97.7MB handles=748 alive=True
+[17:01:00] t=482s cycles=497 ws=97.5MB handles=740 alive=True
+[17:01:30] t=513s cycles=528 ws=94.0MB handles=740 alive=True
+[17:02:00] t=543s cycles=559 ws=99.6MB handles=740 alive=True
+[17:02:31] t=573s cycles=590 ws=97.0MB handles=740 alive=True
+[17:03:01] t=603s cycles=621 ws=94.9MB handles=740 alive=True
+[17:03:18] 结束采样 ws=95.3MB handles=740
+[17:03:18] 总时长 620s，点击循环 638 次，峰值内存 123.7MB，最低内存 80.2MB
+[17:03:18] RESULT: PASS

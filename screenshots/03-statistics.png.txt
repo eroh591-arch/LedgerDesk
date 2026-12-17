@@ -1,6 +1,6 @@
 window: 1440x920 dpr=1.5
 card 370x408 min=250x332 hint=250x332 at 248,92
-card 776x408 min=313x83 hint=313x83 at 636,92
+card 776x408 min=248x316 hint=248x316 at 636,92
 card 1164x374 min=360x324 hint=360x324 at 248,518
 scrollbar h visible=0 max=0
 scrollbar v visible=0 max=170
@@ -68,9 +68,32 @@ label "本地数据 · 版本 3.0.0" px=11 h=14 hint=14 minHint=14 fm=14 at 890
 label "统计分析" px=24 h=31 hint=31 minHint=31 fm=30 at 22
 label "按月查看收支结构与 12 个月的走势" px=13 h=17 hint=17 minHint=17 fm=16 at 57
 label "本月构成" px=15 h=20 hint=20 minHint=20 fm=19 at 110
-label "本月支出合计 ¥0.00" px=12 h=16 hint=16 minHint=16 fm=15 at 140
+label "本月支出合计 ¥39,403.72" px=12 h=16 hint=16 minHint=16 fm=15 at 140
 label "分类排行" px=15 h=20 hint=20 minHint=20 fm=19 at 110
-label "本月支出合计 ¥0.00" px=12 h=20 hint=16 minHint=16 fm=15 at 110
-label "本月还没有记录，添加一笔交易后再回来查看。" px=13 h=17 hint=17 minHint=17 fm=16 at 140
+label "本月支出合计 ¥39,403.72" px=12 h=20 hint=16 minHint=16 fm=15 at 110
+label "" px=13 h=9 hint=16 minHint=16 fm=16 at 144
+label "购物" px=13 h=17 hint=17 minHint=17 fm=16 at 140
+label "39.5%" px=12 h=17 hint=16 minHint=16 fm=15 at 140
+label "¥15,567.88" px=13 h=17 hint=17 minHint=17 fm=16 at 140
+label "" px=13 h=9 hint=16 minHint=16 fm=16 at 188
+label "住房" px=13 h=17 hint=17 minHint=17 fm=16 at 184
+label "38.3%" px=12 h=17 hint=16 minHint=16 fm=15 at 184
+label "¥15,094.40" px=13 h=17 hint=17 minHint=17 fm=16 at 184
+label "" px=13 h=9 hint=16 minHint=16 fm=16 at 232
+label "餐饮" px=13 h=17 hint=17 minHint=17 fm=16 at 228
+label "11.5%" px=12 h=17 hint=16 minHint=16 fm=15 at 228
+label "¥4,516.14" px=13 h=17 hint=17 minHint=17 fm=16 at 228
+label "" px=13 h=9 hint=16 minHint=16 fm=16 at 276
+label "其他" px=13 h=17 hint=17 minHint=17 fm=16 at 272
+label "6.8%" px=12 h=17 hint=16 minHint=16 fm=15 at 272
+label "¥2,667.44" px=13 h=17 hint=17 minHint=17 fm=16 at 272
+label "" px=13 h=9 hint=16 minHint=16 fm=16 at 320
+label "交通" px=13 h=17 hint=17 minHint=17 fm=16 at 316
+label "2.4%" px=12 h=17 hint=16 minHint=16 fm=15 at 316
+label "¥931.30" px=13 h=17 hint=17 minHint=17 fm=16 at 316
+label "" px=13 h=9 hint=16 minHint=16 fm=16 at 364
+label "通讯" px=13 h=17 hint=17 minHint=17 fm=16 at 360
+label "1.6%" px=12 h=17 hint=16 minHint=16 fm=15 at 360
+label "¥626.56" px=13 h=17 hint=17 minHint=17 fm=16 at 360
 label "收入与支出趋势" px=15 h=20 hint=20 minHint=20 fm=19 at 536
 label "最近 12 个月" px=12 h=20 hint=16 minHint=16 fm=15 at 536

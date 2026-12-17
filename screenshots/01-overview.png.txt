@@ -1,10 +1,10 @@
 window: 1440x920 dpr=1.5
-card 387x159 min=217x159 hint=217x159 at 242,84
+card 387x159 min=233x159 hint=233x159 at 242,84
 card 775x159 min=388x107 hint=388x107 at 643,84
 card 280x159 min=146x148 hint=146x148 at 242,257
 card 280x159 min=146x148 hint=146x148 at 536,257
 card 280x159 min=146x148 hint=146x148 at 242,430
-card 280x159 min=158x148 hint=158x148 at 536,430
+card 280x159 min=151x148 hint=151x148 at 536,430
 card 588x332 min=364x332 hint=364x332 at 830,257
 scrollbar h visible=0 max=0
 scrollbar v visible=0 max=170

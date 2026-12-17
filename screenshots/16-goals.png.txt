@@ -73,7 +73,7 @@ label "目标总额（启用）" px=12 h=16 hint=16 minHint=16 fm=15 at 108
 label "已存总额" px=12 h=16 hint=16 minHint=16 fm=15 at 108
 label "还差" px=12 h=16 hint=16 minHint=16 fm=15 at 108
 label "共 4 个目标　·　进行中 2　·　需加把劲 1" px=12 h=24 hint=16 minHint=16 fm=15 at 108
-label "参考月结余能力（近 3 月平均）：¥12,459" px=12 h=23 hint=16 minHint=16 fm=15 at 136
+label "参考月结余能力（近 3 月平均）：¥16,793" px=12 h=23 hint=16 minHint=16 fm=15 at 136
 label "日本旅行基金" px=15 h=20 hint=20 minHint=20 fm=19 at 209
 label "截止 2027-01-31　·　还剩 45 天　" px=11 h=14 hint=14 minHint=14 fm=14 at 231
 label "需加把劲" px=11 h=18 hint=18 minHint=18 fm=14 at 209

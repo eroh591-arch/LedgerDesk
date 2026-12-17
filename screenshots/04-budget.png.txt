@@ -1,9 +1,9 @@
 window: 1440x920 dpr=1.5
-card 1164x59 min=758x56 hint=758x59 at 248,92
-card 1164x167 min=352x167 hint=352x167 at 248,169
-card 1164x167 min=352x167 hint=352x167 at 248,350
-card 1164x167 min=352x167 hint=352x167 at 248,531
-card 1164x167 min=352x167 hint=352x167 at 248,712
+card 1164x59 min=789x56 hint=789x59 at 248,92
+card 1164x167 min=459x167 hint=459x167 at 248,169
+card 1164x167 min=446x167 hint=446x167 at 248,350
+card 1164x167 min=453x167 hint=453x167 at 248,531
+card 1164x167 min=446x167 hint=446x167 at 248,712
 scrollbar h visible=0 max=0
 scrollbar v visible=0 max=170
 scrollbar h visible=0 max=0
@@ -72,31 +72,31 @@ label "给支出设限额，实时跟踪执行进度与超支预警" px=13 h=17 
 label "2026年12月" px=15 h=35 hint=20 minHint=20 fm=19 at 104
 label "预警阈值" px=12 h=35 hint=16 minHint=16 fm=15 at 104
 label "4 条启用　·　限额 ¥68,500.00　·　" px=12 h=35 hint=16 minHint=16 fm=15 at 104
-label "本月总支出" px=15 h=20 hint=20 minHint=20 fm=19 at 185
-label "全部支出" px=11 h=14 hint=14 minHint=14 fm=14 at 207
-label "正常" px=11 h=18 hint=18 minHint=18 fm=14 at 185
+label "购物预算" px=15 h=20 hint=20 minHint=20 fm=19 at 185
+label "分类 · 购物" px=11 h=14 hint=14 minHint=14 fm=14 at 207
+label "超支" px=11 h=18 hint=18 minHint=18 fm=14 at 185
 label "已花" px=11 h=14 hint=14 minHint=14 fm=14 at 229
 label "限额" px=11 h=14 hint=14 minHint=14 fm=14 at 229
-label "剩余" px=11 h=14 hint=14 minHint=14 fm=14 at 229
-label "已用 0.0%　·　本月已过 17/31 天　·" px=11 h=14 hint=14 minHint=14 fm=14 at 306
+label "超支" px=11 h=14 hint=14 minHint=14 fm=14 at 229
+label "已用 129.7%　·　本月已过 17/31 天" px=11 h=14 hint=14 minHint=14 fm=14 at 306
 label "餐饮预算" px=15 h=20 hint=20 minHint=20 fm=19 at 366
 label "分类 · 餐饮" px=11 h=14 hint=14 minHint=14 fm=14 at 388
-label "正常" px=11 h=18 hint=18 minHint=18 fm=14 at 366
+label "预警" px=11 h=18 hint=18 minHint=18 fm=14 at 366
 label "已花" px=11 h=14 hint=14 minHint=14 fm=14 at 410
 label "限额" px=11 h=14 hint=14 minHint=14 fm=14 at 410
 label "剩余" px=11 h=14 hint=14 minHint=14 fm=14 at 410
-label "已用 0.0%　·　本月已过 17/31 天　·" px=11 h=14 hint=14 minHint=14 fm=14 at 487
-label "购物预算" px=15 h=20 hint=20 minHint=20 fm=19 at 547
-label "分类 · 购物" px=11 h=14 hint=14 minHint=14 fm=14 at 569
+label "已用 90.3%　·　本月已过 17/31 天　" px=11 h=14 hint=14 minHint=14 fm=14 at 487
+label "本月总支出" px=15 h=20 hint=20 minHint=20 fm=19 at 547
+label "全部支出" px=11 h=14 hint=14 minHint=14 fm=14 at 569
 label "正常" px=11 h=18 hint=18 minHint=18 fm=14 at 547
 label "已花" px=11 h=14 hint=14 minHint=14 fm=14 at 591
 label "限额" px=11 h=14 hint=14 minHint=14 fm=14 at 591
 label "剩余" px=11 h=14 hint=14 minHint=14 fm=14 at 591
-label "已用 0.0%　·　本月已过 17/31 天　·" px=11 h=14 hint=14 minHint=14 fm=14 at 668
+label "已用 78.8%　·　本月已过 17/31 天　" px=11 h=14 hint=14 minHint=14 fm=14 at 668
 label "交通预算" px=15 h=20 hint=20 minHint=20 fm=19 at 728
 label "分类 · 交通" px=11 h=14 hint=14 minHint=14 fm=14 at 750
 label "正常" px=11 h=18 hint=18 minHint=18 fm=14 at 728
 label "已花" px=11 h=14 hint=14 minHint=14 fm=14 at 772
 label "限额" px=11 h=14 hint=14 minHint=14 fm=14 at 772
 label "剩余" px=11 h=14 hint=14 minHint=14 fm=14 at 772
-label "已用 0.0%　·　本月已过 17/31 天　·" px=11 h=14 hint=14 minHint=14 fm=14 at 849
+label "已用 62.1%　·　本月已过 17/31 天　" px=11 h=14 hint=14 minHint=14 fm=14 at 849

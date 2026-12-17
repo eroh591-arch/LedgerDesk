@@ -67,7 +67,7 @@ label "本地数据 · 版本 3.0.0" px=11 h=14 hint=14 minHint=14 fm=14 at 890
 label "设置" px=24 h=31 hint=31 minHint=31 fm=30 at 22
 label "调整外观色调，管理本地数据" px=13 h=17 hint=17 minHint=17 fm=16 at 57
 label "背景色调" px=15 h=20 hint=20 minHint=20 fm=19 at 110
-label "沙金 · #F0E7D6" px=12 h=20 hint=16 minHint=16 fm=15 at 110
+label "暖米 · #F4F0E8" px=12 h=20 hint=16 minHint=16 fm=15 at 110
 label "选一个底色，整个界面的画布、侧栏与对话框会一起变" px=12 h=16 hint=16 minHint=16 fm=15 at 140
 label "数据管理" px=15 h=20 hint=20 minHint=20 fm=19 at 421
 label "清空操作只删除交易流水，账户、分类、标签、模板与" px=12 h=16 hint=16 minHint=16 fm=15 at 451
