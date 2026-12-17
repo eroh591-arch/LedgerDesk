@@ -1,10 +1,10 @@
-window: 1200x780 dpr=1.5
-card 924x88 min=410x88 hint=410x88 at 248,92
-card 296x277 min=235x104 hint=235x104 at 248,198
-card 296x277 min=188x104 hint=188x104 at 562,198
-card 296x277 min=209x104 hint=209x104 at 876,198
+window: 1440x920 dpr=1.5
+card 1164x88 min=410x88 hint=410x88 at 248,92
+card 376x347 min=235x104 hint=235x104 at 248,198
+card 376x347 min=188x104 hint=188x104 at 642,198
+card 376x347 min=209x104 hint=209x104 at 1036,198
 scrollbar h visible=0 max=0
-scrollbar v visible=0 max=116
+scrollbar v visible=0 max=170
 scrollbar h visible=0 max=0
 scrollbar v visible=0 max=0
 scrollbar h visible=0 max=0
@@ -29,6 +29,10 @@ scrollbar h visible=0 max=0
 scrollbar v visible=0 max=0
 scrollbar h visible=0 max=0
 scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=513
 scrollbar h visible=0 max=0
 scrollbar v visible=0 max=0
 scrollbar h visible=0 max=0
@@ -61,7 +65,7 @@ scrollbar h visible=0 max=0
 scrollbar v visible=0 max=0
 label "LedgerDesk" px=16 h=21 hint=21 minHint=21 fm=20 at 18
 label "个人记账台" px=11 h=14 hint=14 minHint=14 fm=14 at 41
-label "本地数据 · 版本 2.0.0" px=11 h=14 hint=14 minHint=14 fm=14 at 750
+label "本地数据 · 版本 3.0.0" px=11 h=14 hint=14 minHint=14 fm=14 at 890
 label "账户" px=24 h=31 hint=31 minHint=31 fm=30 at 22
 label "储蓄卡、信用卡与钱包，余额自动随交易更新" px=13 h=17 hint=17 minHint=17 fm=16 at 57
 label "总资产" px=12 h=16 hint=16 minHint=16 fm=15 at 110

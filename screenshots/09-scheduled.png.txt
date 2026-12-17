@@ -1,7 +1,7 @@
-window: 1200x780 dpr=1.5
-card 924x660 min=90x322 hint=284x322 at 248,92
+window: 1440x920 dpr=1.5
+card 1164x800 min=90x322 hint=284x322 at 248,92
 scrollbar h visible=0 max=0
-scrollbar v visible=0 max=116
+scrollbar v visible=0 max=170
 scrollbar h visible=0 max=0
 scrollbar v visible=0 max=0
 scrollbar h visible=0 max=0
@@ -20,6 +20,10 @@ scrollbar h visible=0 max=0
 scrollbar v visible=0 max=0
 scrollbar h visible=0 max=0
 scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=513
 scrollbar h visible=0 max=0
 scrollbar v visible=0 max=0
 scrollbar h visible=0 max=0
@@ -58,6 +62,6 @@ scrollbar h visible=0 max=0
 scrollbar v visible=0 max=0
 label "LedgerDesk" px=16 h=21 hint=21 minHint=21 fm=20 at 18
 label "个人记账台" px=11 h=14 hint=14 minHint=14 fm=14 at 41
-label "本地数据 · 版本 2.0.0" px=11 h=14 hint=14 minHint=14 fm=14 at 750
+label "本地数据 · 版本 3.0.0" px=11 h=14 hint=14 minHint=14 fm=14 at 890
 label "定时交易" px=24 h=31 hint=31 minHint=31 fm=30 at 22
 label "房租、订阅这类固定账单到期自动记一笔" px=13 h=17 hint=17 minHint=17 fm=16 at 57

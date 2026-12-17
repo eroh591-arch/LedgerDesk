@@ -652,6 +652,54 @@ void BudgetBar::paintEvent(QPaintEvent *)
 }
 
 // ---------------------------------------------------------------------------
+// GoalBar —— 储蓄目标进度条（v3.0）
+// ---------------------------------------------------------------------------
+GoalBar::GoalBar(QWidget *parent) : QWidget(parent)
+{
+    setFixedHeight(20);
+    setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+}
+
+void GoalBar::setProgress(double ratio, GoalStatus status)
+{
+    ratio_ = ratio;
+    status_ = status;
+    update();
+}
+
+QSize GoalBar::sizeHint() const { return QSize(200, 20); }
+
+void GoalBar::paintEvent(QPaintEvent *)
+{
+    QPainter p(this);
+    p.setRenderHint(QPainter::Antialiasing);
+    const QRectF track(0, 6, width(), 8);
+    const qreal radius = track.height() / 2.0;
+
+    // 轨道底色。
+    p.setPen(Qt::NoPen);
+    p.setBrush(QColor(0x34, 0x30, 0x2B, 22));
+    p.drawRoundedRect(track, radius, radius);
+
+    // 颜色由目标状态决定：达成=绿、需加把劲=琥珀、逾期=红、停用=灰、其余用主题强调色。
+    QColor fill = Theme::accent();
+    switch (status_) {
+    case GoalStatus::Done:    fill = QColor(0x2F, 0x8F, 0x6F); break;
+    case GoalStatus::Behind:  fill = QColor(0xD9, 0x8E, 0x2B); break;
+    case GoalStatus::Overdue: fill = QColor(0xB0, 0x3A, 0x3E); break;
+    case GoalStatus::Paused:  fill = QColor(0x34, 0x30, 0x2B, 60); break;
+    default: break;
+    }
+    const qreal frac = qBound(0.0, ratio_, 1.0);
+    if (frac > 0.001) {
+        QRectF filled = track;
+        filled.setWidth(qMax(track.height(), track.width() * frac));
+        p.setBrush(fill);
+        p.drawRoundedRect(filled, radius, radius);
+    }
+}
+
+// ---------------------------------------------------------------------------
 // Factory helpers
 // ---------------------------------------------------------------------------
 QLabel *makeLabel(const QString &text, int px, const QColor &color, int weight)
@@ -748,10 +796,12 @@ void clearLayout(QLayout *layout)
         if (QWidget *w = item->widget()) {
             w->setParent(nullptr);
             w->deleteLater();
-        }
-        if (QLayout *child = item->layout()) {
+        } else if (QLayout *child = item->layout()) {
+            // 子布局本身也是一个 QLayoutItem：递归清空后 delete child 就等价于
+            // delete item，不能再 delete 一次 item，否则二次释放直接崩溃。
             clearLayout(child);
             delete child;
+            continue;
         }
         delete item;
     }

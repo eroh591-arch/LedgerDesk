@@ -1,5 +1,7 @@
 #include "Export.h"
+#include "Theme.h"
 
+#include <QDateTime>
 #include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -206,4 +208,136 @@ QJsonObject JsonExporter::buildSnapshot(const QVector<Transaction> &rows,
 QByteArray JsonExporter::buildDocument(const QVector<Transaction> &rows) const
 {
     return QJsonDocument(buildSnapshot(rows, filter())).toJson(QJsonDocument::Indented);
+}
+
+// ---------------------------------------------------------------------------
+// HtmlExporter（v3.0）
+// ---------------------------------------------------------------------------
+
+QString HtmlExporter::escapeHtml(const QString &raw)
+{
+    QString out;
+    out.reserve(raw.size() + 16);
+    for (const QChar ch : raw) {
+        switch (ch.unicode()) {
+        case '&':  out += QLatin1String("&amp;"); break;
+        case '<':  out += QLatin1String("&lt;"); break;
+        case '>':  out += QLatin1String("&gt;"); break;
+        case '"':  out += QLatin1String("&quot;"); break;
+        case '\'': out += QLatin1String("&#39;"); break;
+        default:   out += ch; break;
+        }
+    }
+    return out;
+}
+
+QString HtmlExporter::buildHtml(const QVector<Transaction> &rows, const ExportFilter &filter)
+{
+    Store *s = Store::instance();
+    const Totals totals = totalsOf(rows);
+
+    // 显示币种汇率：把 USD 基准金额换算成用户当前选择的显示币种。
+    double rate = 1.0;
+    for (const auto &c : s->currencies())
+        if (c.code == s->displayCurrency())
+            rate = c.rate;
+
+    // 过滤条件描述（与 CSV / JSON 的 meta 口径保持一致）
+    QString filterText;
+    if (filter.hasRange)
+        filterText += QStringLiteral("时间 %1 ~ %2")
+                          .arg(filter.range.first.toString(QStringLiteral("yyyy-MM-dd")),
+                               filter.range.second.toString(QStringLiteral("yyyy-MM-dd")));
+    else
+        filterText += QStringLiteral("时间 全部");
+    filterText += QStringLiteral(" · 类型 ")
+        + (filter.type >= 0 ? typeLabel(TxType(filter.type)) : QStringLiteral("全部"));
+    filterText += QStringLiteral(" · 账户 ")
+        + (filter.accountId >= 0 ? s->accountName(filter.accountId) : QStringLiteral("全部"));
+    filterText += QStringLiteral(" · 分类 ")
+        + (filter.categoryId >= 0 ? s->categoryName(filter.categoryId) : QStringLiteral("全部"));
+
+    QString html;
+    html.reserve(4096 + rows.size() * 260);
+    html += QStringLiteral(
+        "<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"utf-8\">\n"
+        "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
+        "<title>LedgerDesk 交易报表</title>\n<style>\n"
+        "body{font-family:-apple-system,'Segoe UI','Microsoft YaHei',sans-serif;"
+        "background:#f4f0e8;color:#34302b;margin:0;padding:32px;}\n"
+        ".wrap{max-width:1080px;margin:0 auto;background:#fff;border-radius:16px;"
+        "padding:28px 32px;box-shadow:0 6px 24px rgba(96,72,40,.12);}\n"
+        "h1{margin:0 0 6px;font-size:24px;}\n"
+        ".meta{color:#8c857b;font-size:13px;margin:0 0 20px;}\n"
+        ".cards{display:flex;gap:12px;margin-bottom:20px;}\n"
+        ".card{flex:1;background:#faf7f2;border:1px solid #ede7dc;border-radius:12px;"
+        "padding:12px 16px;}\n"
+        ".card span{display:block;color:#8c857b;font-size:12px;}\n"
+        ".card b{font-size:19px;font-weight:600;}\n"
+        "table{width:100%;border-collapse:collapse;font-size:13px;}\n"
+        "th{text-align:left;background:#f6f2ea;color:#6b645c;font-weight:600;"
+        "padding:9px 10px;white-space:nowrap;}\n"
+        "td{padding:9px 10px;border-bottom:1px solid #f0ebe2;vertical-align:top;}\n"
+        "td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;}\n"
+        ".expense{color:#14a393;}\n"
+        ".income{color:#af3a3e;}\n"
+        ".transfer{color:#8c857b;}\n"
+        ".foot{margin-top:18px;color:#b4ab9e;font-size:12px;}\n"
+        "</style>\n</head>\n<body>\n<div class=\"wrap\">\n");
+
+    html += QStringLiteral("<h1>LedgerDesk 交易报表</h1>\n");
+    html += QStringLiteral("<p class=\"meta\">生成时间：%1 · %2</p>\n")
+                .arg(QDateTime::currentDateTime().toString(QStringLiteral("yyyy-MM-dd HH:mm")),
+                     escapeHtml(filterText));
+
+    // 汇总卡片
+    html += QStringLiteral("<div class=\"cards\">\n");
+    html += QStringLiteral("<div class=\"card\"><span>记录数</span><b>%1 笔</b></div>\n")
+                .arg(totals.count);
+    html += QStringLiteral("<div class=\"card\"><span>收入</span><b class=\"income\">%1%2</b></div>\n")
+                .arg(Theme::symbol(), Theme::money(totals.income));
+    html += QStringLiteral("<div class=\"card\"><span>支出</span><b class=\"expense\">%1%2</b></div>\n")
+                .arg(Theme::symbol(), Theme::money(totals.expense));
+    html += QStringLiteral("<div class=\"card\"><span>净额</span><b>%1%2</b></div>\n")
+                .arg(Theme::symbol(), Theme::money(totals.net()));
+    html += QStringLiteral("</div>\n");
+
+    // 明细表格
+    html += QStringLiteral("<table>\n<thead><tr>"
+                           "<th>日期</th><th>时间</th><th>类型</th><th>分类</th><th>账户</th>"
+                           "<th>转入账户</th><th style=\"text-align:right\">金额（%1）</th>"
+                           "<th>标签</th><th>备注</th></tr></thead>\n<tbody>\n")
+                .arg(escapeHtml(s->displayCurrency()));
+
+    for (const auto &t : rows) {
+        const QString cls = t.type == TxType::Income ? QStringLiteral("income")
+            : (t.type == TxType::Expense ? QStringLiteral("expense")
+                                         : QStringLiteral("transfer"));
+        const QString sign = t.type == TxType::Expense ? QStringLiteral("-")
+            : (t.type == TxType::Income ? QStringLiteral("+") : QString());
+
+        QString row = QStringLiteral("<tr>");
+        row += QStringLiteral("<td>") + t.time.date().toString(Qt::ISODate) + QStringLiteral("</td>");
+        row += QStringLiteral("<td>") + t.time.time().toString(QStringLiteral("HH:mm")) + QStringLiteral("</td>");
+        row += QStringLiteral("<td class=\"") + cls + QStringLiteral("\">") + typeLabel(t.type) + QStringLiteral("</td>");
+        row += QStringLiteral("<td>") + escapeHtml(t.categoryId ? s->categoryName(t.categoryId) : QString()) + QStringLiteral("</td>");
+        row += QStringLiteral("<td>") + escapeHtml(s->accountName(t.accountId)) + QStringLiteral("</td>");
+        row += QStringLiteral("<td>") + escapeHtml(t.type == TxType::Transfer ? s->accountName(t.toAccountId) : QString()) + QStringLiteral("</td>");
+        row += QStringLiteral("<td class=\"num ") + cls + QStringLiteral("\">") + sign
+            + Theme::symbol() + Theme::money(t.amount * rate) + QStringLiteral("</td>");
+        row += QStringLiteral("<td>") + escapeHtml(s->tagNames(t.tagIds)) + QStringLiteral("</td>");
+        row += QStringLiteral("<td>") + escapeHtml(t.note) + QStringLiteral("</td>");
+        row += QStringLiteral("</tr>\n");
+        html += row;
+    }
+    html += QStringLiteral("</tbody>\n</table>\n");
+    html += QStringLiteral("<p class=\"foot\">由 LedgerDesk 生成 · 金额以 %1 显示（账本以 USD 为基准存储）</p>\n")
+                .arg(escapeHtml(s->displayCurrency()));
+    html += QStringLiteral("</div>\n</body>\n</html>\n");
+    return html;
+}
+
+QByteArray HtmlExporter::buildDocument(const QVector<Transaction> &rows) const
+{
+    return buildHtml(rows, filter()).toUtf8();
 }

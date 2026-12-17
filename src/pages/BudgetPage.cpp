@@ -53,8 +53,10 @@ QWidget *budgetCard(const BudgetProgress &p, double threshold,
     edit->setToolTip(QStringLiteral("编辑预算"));
     auto *del = makeIconButton(Icons::Kind::Trash, Theme::TextDim, 28, 15);
     del->setToolTip(QStringLiteral("删除预算"));
-    QObject::connect(edit, &QToolButton::clicked, card, [&onEdit, id = p.budget.id] { onEdit(id); });
-    QObject::connect(del, &QToolButton::clicked, card, [&onRemove, id = p.budget.id] { onRemove(id); });
+    // 按值捕获回调：onEdit / onRemove 是调用方传进来的临时 std::function，
+    // 按引用捕获会在函数返回后悬空，点击时崩溃。
+    QObject::connect(edit, &QToolButton::clicked, card, [onEdit, id = p.budget.id] { onEdit(id); });
+    QObject::connect(del, &QToolButton::clicked, card, [onRemove, id = p.budget.id] { onRemove(id); });
     head->addWidget(edit, 0, Qt::AlignTop);
     head->addWidget(del, 0, Qt::AlignTop);
     v->addLayout(head);

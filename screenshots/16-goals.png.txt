@@ -1,0 +1,104 @@
+window: 1440x920 dpr=1.5
+card 1154x83 min=811x83 hint=811x83 at 248,92
+card 1154x212 min=521x212 hint=521x212 at 248,193
+card 1154x212 min=471x212 hint=471x212 at 248,419
+card 1154x212 min=491x212 hint=491x212 at 248,645
+card 1154x212 min=451x212 hint=451x212 at 248,871
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=170
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=123
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=513
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=2
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=313
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=236
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=5
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=1 max=191
+label "LedgerDesk" px=16 h=21 hint=21 minHint=21 fm=20 at 18
+label "个人记账台" px=11 h=14 hint=14 minHint=14 fm=14 at 41
+label "本地数据 · 版本 3.0.0" px=11 h=14 hint=14 minHint=14 fm=14 at 890
+label "储蓄目标" px=24 h=31 hint=31 minHint=31 fm=30 at 22
+label "为每个目标定金额和期限，按节奏存入，进度一目了然" px=13 h=17 hint=17 minHint=17 fm=16 at 57
+label "目标总额（启用）" px=12 h=16 hint=16 minHint=16 fm=15 at 108
+label "已存总额" px=12 h=16 hint=16 minHint=16 fm=15 at 108
+label "还差" px=12 h=16 hint=16 minHint=16 fm=15 at 108
+label "共 4 个目标　·　进行中 2　·　需加把劲 1" px=12 h=24 hint=16 minHint=16 fm=15 at 108
+label "参考月结余能力（近 3 月平均）：¥12,459" px=12 h=23 hint=16 minHint=16 fm=15 at 136
+label "日本旅行基金" px=15 h=20 hint=20 minHint=20 fm=19 at 209
+label "截止 2027-01-31　·　还剩 45 天　" px=11 h=14 hint=14 minHint=14 fm=14 at 231
+label "需加把劲" px=11 h=18 hint=18 minHint=18 fm=14 at 209
+label "已存" px=11 h=14 hint=14 minHint=14 fm=14 at 253
+label "目标" px=11 h=14 hint=14 minHint=14 fm=14 at 253
+label "还差" px=11 h=14 hint=14 minHint=14 fm=14 at 253
+label "进度 7.5%　·　每月还需存入 ¥17,820" px=11 h=14 hint=14 minHint=14 fm=14 at 332
+label "换新笔记本电脑" px=15 h=20 hint=20 minHint=20 fm=19 at 435
+label "截止 2027-03-17　·　还剩 90 天　" px=11 h=14 hint=14 minHint=14 fm=14 at 457
+label "进行中" px=11 h=18 hint=18 minHint=18 fm=14 at 435
+label "已存" px=11 h=14 hint=14 minHint=14 fm=14 at 479
+label "目标" px=11 h=14 hint=14 minHint=14 fm=14 at 479
+label "还差" px=11 h=14 hint=14 minHint=14 fm=14 at 479
+label "进度 60.0%　·　每月还需存入 ¥1,444" px=11 h=14 hint=14 minHint=14 fm=14 at 558
+label "应急储备金" px=15 h=20 hint=20 minHint=20 fm=19 at 661
+label "截止 2027-06-15　·　还剩 180 天" px=11 h=14 hint=14 minHint=14 fm=14 at 683
+label "进行中" px=11 h=18 hint=18 minHint=18 fm=14 at 661
+label "已存" px=11 h=14 hint=14 minHint=14 fm=14 at 705
+label "目标" px=11 h=14 hint=14 minHint=14 fm=14 at 705
+label "还差" px=11 h=14 hint=14 minHint=14 fm=14 at 705
+label "进度 40.0%　·　每月还需存入 ¥2,167" px=11 h=14 hint=14 minHint=14 fm=14 at 784
+label "健身年卡" px=15 h=20 hint=20 minHint=20 fm=19 at 887
+label "截止 2027-01-16　·　还剩 30 天　" px=11 h=14 hint=14 minHint=14 fm=14 at 909
+label "已达成" px=11 h=18 hint=18 minHint=18 fm=14 at 887
+label "已存" px=11 h=14 hint=14 minHint=14 fm=14 at 931
+label "目标" px=11 h=14 hint=14 minHint=14 fm=14 at 931
+label "还差" px=11 h=14 hint=14 minHint=14 fm=14 at 931
+label "进度 100.0%　·　已达成目标" px=11 h=14 hint=14 minHint=14 fm=14 at 1010

@@ -65,7 +65,7 @@ int main(int argc, char *argv[])
     QApplication::setOrganizationDomain(QStringLiteral("ledgerdesk.local"));
     QApplication::setApplicationName(QStringLiteral("LedgerDesk"));
     QApplication::setApplicationDisplayName(QStringLiteral("LedgerDesk"));
-    QApplication::setApplicationVersion(QStringLiteral("2.0.0"));
+    QApplication::setApplicationVersion(QStringLiteral("3.0.0"));
 
     // 截图 / 自检用的隐藏参数：--shot <png> [--page N] [--size WxH]
     QString shotPath;
@@ -158,6 +158,8 @@ int main(int argc, char *argv[])
             Dialogs::scheduled(&window);
         else if (dialogName == QLatin1String("budget"))
             Dialogs::budget(&window);
+        else if (dialogName == QLatin1String("goal"))
+            Dialogs::goal(&window);
         else if (dialogName == QLatin1String("rate"))
             Dialogs::rate(&window, QStringLiteral("CNY"));
         else

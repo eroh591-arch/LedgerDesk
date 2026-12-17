@@ -46,6 +46,7 @@ private:
     // v2.0 数据导出：两个槽构造不同派生导出器，共用 runExport 一个入口。
     void exportCsv();
     void exportJson();
+    void exportHtml();   // v3.0：新增第三种格式，只多一个槽、不改导出骨架
     ExportFilter currentExportFilter() const;
     void runExport(DataExporter &exporter);
 

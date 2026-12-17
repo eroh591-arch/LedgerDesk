@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Budget.h"
+#include "Goal.h"
 
 #include <QColor>
 #include <QDate>
@@ -152,12 +153,24 @@ public:
     bool updateBudget(const Budget &b);
     void removeBudget(int id);
 
+    // ---- 储蓄目标（v3.0 组合：目标管理器独立持久化到 goals.json）----
+    GoalManager &goals() { return goalManager_; }
+    const GoalManager &goals() const { return goalManager_; }
+    int addGoal(SavingsGoal g);
+    bool updateGoal(const SavingsGoal &g);
+    void removeGoal(int id);
+    double contributeGoal(int id, double amount);
+    double withdrawGoal(int id, double amount);
+
     // ---- aggregates ----
     double totalAssets() const;
     double totalLiabilities() const;
     double netWorth() const;
     double sum(TxType type, const DateRange &range) const;
     double sumForAccount(int accountId, TxType type, const DateRange &range) const;
+    // 最近 months 个完整自然月的平均净结余（收入 - 支出），
+    // 储蓄目标页用它作为「每月能存多少钱」的参考值。
+    double averageMonthlyNet(int months = 3) const;
     QVector<MonthStat> lastMonths(int count) const;
     QVector<QPair<int, double>> expenseByCategory(const DateRange &range) const;
     double expenseForCategory(int categoryId, const DateRange &range) const;
@@ -201,6 +214,7 @@ private:
     QList<Scheduled> scheduled_;
     QList<CurrencyInfo> currencies_;
     BudgetManager budgetManager_;  // v2.0：预算业务由独立类承担，Store 只做编排
+    GoalManager goalManager_;      // v3.0：储蓄目标业务由独立类承担
     int nextAccountId_ = 1;
     int nextCategoryId_ = 1;
     int nextTagId_ = 1;

@@ -225,6 +225,28 @@ private:
 };
 
 // ---------------------------------------------------------------------------
+// GoalBar —— 储蓄目标进度条（v3.0）
+//
+// 与 BudgetBar 一样只负责画：轨道、按目标状态着色的填充与一条淡淡的
+// 完成刻度。状态由 GoalManager::evaluate 算好传入，控件不做业务判断。
+// ---------------------------------------------------------------------------
+class GoalBar : public QWidget
+{
+    Q_OBJECT
+public:
+    explicit GoalBar(QWidget *parent = nullptr);
+    void setProgress(double ratio, GoalStatus status);
+    QSize sizeHint() const override;
+
+protected:
+    void paintEvent(QPaintEvent *e) override;
+
+private:
+    double ratio_ = 0.0;
+    GoalStatus status_ = GoalStatus::OnTrack;
+};
+
+// ---------------------------------------------------------------------------
 // Small factory helpers shared by every page.
 // ---------------------------------------------------------------------------
 QLabel *makeLabel(const QString &text, int px, const QColor &color = Theme::Text,

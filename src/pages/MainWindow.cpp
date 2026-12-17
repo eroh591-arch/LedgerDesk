@@ -2,8 +2,10 @@
 
 #include "BudgetPage.h"
 #include "DashboardPage.h"
+#include "GoalsPage.h"
 #include "Icons.h"
 #include "Pages.h"
+#include "ReportPage.h"
 #include "Theme.h"
 #include "Widgets.h"
 
@@ -53,6 +55,8 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
     transactions_ = transactions;
     auto *statistics = new StatisticsPage;
     auto *budgets = new BudgetPage;
+    auto *goals = new GoalsPage;
+    auto *report = new ReportPage;
     auto *accounts = new AccountsPage;
     auto *categories = new CategoriesPage;
     auto *tags = new TagsPage;
@@ -63,9 +67,9 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
     auto *about = new AboutPage;
 
     stack_ = new QStackedWidget;
-    for (QWidget *p : QList<QWidget *>{dashboard, transactions, statistics, budgets, accounts,
-                                       categories, tags, templates, scheduled, settings,
-                                       rates, about})
+    for (QWidget *p : QList<QWidget *>{dashboard, transactions, statistics, budgets, goals,
+                                       report, accounts, categories, tags, templates,
+                                       scheduled, settings, rates, about})
         stack_->addWidget(p);
 
     struct Entry {
@@ -78,6 +82,8 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
         {nullptr, Icons::Kind::List, "交易详情"},
         {nullptr, Icons::Kind::Pie, "统计分析"},
         {nullptr, Icons::Kind::BarChart, "预算管理"},
+        {nullptr, Icons::Kind::Coins, "储蓄目标"},
+        {nullptr, Icons::Kind::CalendarYear, "年度报告"},
         {"基础数据", Icons::Kind::Wallet, "账户"},
         {nullptr, Icons::Kind::Grid, "交易分类"},
         {nullptr, Icons::Kind::Tag, "交易标签"},
@@ -107,7 +113,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
     }
 
     side->addStretch();
-    auto *footer = makeLabel(QStringLiteral("本地数据 · 版本 2.0.0"), 11, Theme::TextFaint);
+    auto *footer = makeLabel(QStringLiteral("本地数据 · 版本 3.0.0"), 11, Theme::TextFaint);
     footer->setContentsMargins(10, 0, 0, 0);
     side->addWidget(footer);
 

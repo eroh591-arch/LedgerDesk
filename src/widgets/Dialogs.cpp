@@ -776,6 +776,114 @@ bool Dialogs::budget(QWidget *parent, const Budget *edit)
 }
 
 // ---------------------------------------------------------------------------
+// 储蓄目标（v3.0）
+// ---------------------------------------------------------------------------
+bool Dialogs::goal(QWidget *parent, const SavingsGoal *edit)
+{
+    Store *store = Store::instance();
+    const QDate today = QDate::currentDate();
+    QDialog dlg(parent);
+    auto *v = shell(dlg, edit ? QStringLiteral("编辑目标") : QStringLiteral("添加储蓄目标"),
+                    QStringLiteral("目标金额按显示货币输入，保存时换算回美元基准"), 460);
+
+    auto *nameEdit = lineInput(QStringLiteral("比如：日本旅行基金"));
+    nameEdit->setText(edit ? edit->name : QString());
+    addField(v, QStringLiteral("目标名称"), nameEdit);
+
+    auto *targetSpin = moneyInput();
+    targetSpin->setPrefix(Theme::symbol() + QStringLiteral(" "));
+    targetSpin->setValue(edit ? Theme::toDisplay(edit->target) : 0.0);
+    addField(v, QStringLiteral("目标金额"), targetSpin);
+
+    auto *deadlineEdit = new QDateEdit;
+    deadlineEdit->setCalendarPopup(true);
+    deadlineEdit->setDisplayFormat(QStringLiteral("yyyy-MM-dd"));
+    deadlineEdit->setFixedHeight(38);
+    // 截止日期不能早于创建日期：新建目标时即「今天」。
+    deadlineEdit->setMinimumDate((edit && edit->created.isValid()) ? edit->created : today);
+    deadlineEdit->setDate(edit ? edit->deadline : today.addDays(180));
+    addField(v, QStringLiteral("截止日期"), deadlineEdit);
+
+    auto *noteEdit = lineInput(QStringLiteral("这笔钱打算用来做什么"));
+    noteEdit->setText(edit ? edit->note : QString());
+    addField(v, QStringLiteral("备注"), noteEdit);
+
+    auto *enabled = new QCheckBox(QStringLiteral("启用这个目标（停用后不参与预警与汇总）"));
+    enabled->setChecked(edit ? edit->enabled : true);
+    v->addWidget(enabled);
+
+    auto *error = new QLabel;
+    footer(dlg, v, error, [&]() {
+        const QString name = nameEdit->text().trimmed();
+        if (name.isEmpty()) {
+            error->setText(QStringLiteral("请输入目标名称"));
+            error->show();
+            return false;
+        }
+        if (targetSpin->value() <= 0.0) {
+            error->setText(QStringLiteral("目标金额必须大于 0"));
+            error->show();
+            return false;
+        }
+        if (store->goals().conflicts(name, edit ? edit->id : 0)) {
+            error->setText(QStringLiteral("已有同名目标，请换一个名字"));
+            error->show();
+            return false;
+        }
+        error->hide();
+        return true;
+    });
+
+    if (dlg.exec() != QDialog::Accepted)
+        return false;
+
+    SavingsGoal g = edit ? *edit : SavingsGoal();
+    g.name = nameEdit->text().trimmed();
+    g.target = targetSpin->value() / Theme::displayRate();   // 显示货币 → USD
+    g.deadline = deadlineEdit->date();
+    g.note = noteEdit->text().trimmed();
+    g.enabled = enabled->isChecked();
+    if (!g.created.isValid())
+        g.created = today;
+    if (edit) {
+        if (!store->updateGoal(g))
+            return false;
+    } else {
+        if (store->addGoal(g) <= 0)
+            return false;
+    }
+    return true;
+}
+
+double Dialogs::goalAmount(QWidget *parent, const QString &title, const QString &subtitle,
+                           double maxDisplay, double suggestedDisplay)
+{
+    QDialog dlg(parent);
+    auto *v = shell(dlg, title, subtitle, 420);
+
+    auto *spin = moneyInput();
+    spin->setPrefix(Theme::symbol() + QStringLiteral(" "));
+    spin->setRange(0.0, qMax(0.0, maxDisplay));
+    spin->setValue(qBound(0.0, suggestedDisplay, qMax(0.0, maxDisplay)));
+    v->addWidget(spin);
+
+    auto *error = new QLabel;
+    footer(dlg, v, error, [&]() {
+        if (spin->value() <= 0.0) {
+            error->setText(QStringLiteral("金额必须大于 0"));
+            error->show();
+            return false;
+        }
+        error->hide();
+        return true;
+    }, QStringLiteral("确定"));
+
+    if (dlg.exec() != QDialog::Accepted)
+        return 0.0;
+    return spin->value() / Theme::displayRate();   // 显示货币 → USD
+}
+
+// ---------------------------------------------------------------------------
 // 汇率
 // ---------------------------------------------------------------------------
 bool Dialogs::rate(QWidget *parent, const QString &code)

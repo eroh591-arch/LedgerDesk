@@ -1,8 +1,8 @@
-window: 1200x780 dpr=1.5
-card 924x94 min=316x94 hint=316x94 at 248,92
-card 924x404 min=353x404 hint=353x404 at 248,204
+window: 1440x920 dpr=1.5
+card 1164x94 min=316x94 hint=316x94 at 248,92
+card 1164x404 min=353x404 hint=353x404 at 248,204
 scrollbar h visible=0 max=0
-scrollbar v visible=0 max=116
+scrollbar v visible=0 max=170
 scrollbar h visible=0 max=0
 scrollbar v visible=0 max=123
 scrollbar v visible=0 max=0
@@ -25,6 +25,10 @@ scrollbar h visible=0 max=0
 scrollbar v visible=0 max=0
 scrollbar h visible=0 max=0
 scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=0
+scrollbar h visible=0 max=0
+scrollbar v visible=0 max=513
 scrollbar h visible=0 max=0
 scrollbar v visible=0 max=0
 scrollbar h visible=0 max=0
@@ -59,7 +63,7 @@ scrollbar h visible=0 max=0
 scrollbar v visible=0 max=0
 label "LedgerDesk" px=16 h=21 hint=21 minHint=21 fm=20 at 18
 label "个人记账台" px=11 h=14 hint=14 minHint=14 fm=14 at 41
-label "本地数据 · 版本 2.0.0" px=11 h=14 hint=14 minHint=14 fm=14 at 750
+label "本地数据 · 版本 3.0.0" px=11 h=14 hint=14 minHint=14 fm=14 at 890
 label "汇率数据" px=24 h=31 hint=31 minHint=31 fm=30 at 22
 label "所有金额以美元为基准存储，显示时按当天汇率换算" px=13 h=17 hint=17 minHint=17 fm=16 at 57
 label "显示货币" px=15 h=36 hint=20 minHint=20 fm=19 at 108

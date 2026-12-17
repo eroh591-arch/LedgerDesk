@@ -102,3 +102,23 @@ public:
 protected:
     QByteArray buildDocument(const QVector<Transaction> &rows) const override;
 };
+
+// HTML：自包含报表（内联 CSS），浏览器直接打开或打印，用于分享与存档。
+// v3.0 新增——只派生一个类、实现 buildDocument 一个差异点，过滤 / 汇总 /
+// 原子写盘全部复用基类，这就是 v2.0 模板方法设计带来的扩展性。
+class HtmlExporter : public DataExporter
+{
+public:
+    explicit HtmlExporter(ExportFilter filter) : DataExporter(std::move(filter)) {}
+    QString formatName() const override { return QStringLiteral("HTML 报表"); }
+    QString fileSuffix() const override { return QStringLiteral("html"); }
+
+    // HTML 特殊字符转义，独立成静态函数方便单元测试直接打点。
+    static QString escapeHtml(const QString &raw);
+
+    // 组装整页 HTML（不写盘），单元测试可验证结构与转义。
+    static QString buildHtml(const QVector<Transaction> &rows, const ExportFilter &filter);
+
+protected:
+    QByteArray buildDocument(const QVector<Transaction> &rows) const override;
+};

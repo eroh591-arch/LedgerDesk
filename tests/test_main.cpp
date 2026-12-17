@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// LedgerDesk 单元测试（v2.0）
+// LedgerDesk 单元测试（v3.0）
 //
 // 不引第三方测试框架：一个 60 行的断言器 + 按业务域分组的用例函数。
 // 测试直接链接主程序同一份 core 源码（见 CMakeLists 的 LEDGERDESK_CORE_SOURCES），
@@ -12,7 +12,9 @@
 
 #include "Budget.h"
 #include "Export.h"
+#include "Goal.h"
 #include "Model.h"
+#include "Report.h"
 #include "Theme.h"
 
 #include <QCoreApplication>
@@ -414,10 +416,264 @@ void testExport()
     sf.close();
     check(specialText.contains(QStringLiteral("\"工资,含\"\"引号\"\"与\n换行\"")),
           QStringLiteral("备注字段按 RFC4180 转义"));
+
+    // ---- v3.0 HTML 报表：转义 + 自包含 + 多态 ----
+    check(HtmlExporter::escapeHtml(QStringLiteral("a<b>&\"'")) ==
+              QStringLiteral("a&lt;b&gt;&amp;&quot;&#39;"),
+          QStringLiteral("HTML 特殊字符转义"));
+    HtmlExporter html(f);
+    DataExporter &asHtml = html;
+    const QString htmlPath = dir.filePath(QStringLiteral("out.html"));
+    const ExportResult rh = asHtml.exportToFile(htmlPath);
+    check(rh.ok, QStringLiteral("HTML 导出成功"));
+    checkEq(rh.rows, 1, QStringLiteral("HTML 行数"));
+    check(asHtml.formatName() != asCsv.formatName(), QStringLiteral("第三种格式走同一虚函数分派"));
+    QFile hf(htmlPath);
+    check(hf.open(QIODevice::ReadOnly), QStringLiteral("HTML 可读"));
+    const QString htmlText = QString::fromUtf8(hf.readAll());
+    hf.close();
+    check(htmlText.startsWith(QStringLiteral("<!DOCTYPE html>")), QStringLiteral("HTML 以 DOCTYPE 开头"));
+    check(htmlText.contains(QStringLiteral("<meta charset=\"utf-8\">")), QStringLiteral("HTML 声明 utf-8"));
+    check(htmlText.contains(QStringLiteral("<table>")), QStringLiteral("HTML 含表格"));
+    check(htmlText.contains(QStringLiteral(">支出<")), QStringLiteral("HTML 含类型单元格"));
+    check(htmlText.contains(QStringLiteral("2026-11-01 ~ 2026-11-30")), QStringLiteral("HTML 写明过滤时间范围"));
+    check(!htmlText.contains(QStringLiteral("<script")), QStringLiteral("HTML 报表不含脚本"));
 }
 
 // ---------------------------------------------------------------------------
-// 5. 货币换算：USD 基准 ↔ 显示货币
+// 5. 储蓄目标：GoalManager 业务规则（v3.0）
+// ---------------------------------------------------------------------------
+void testGoalRules()
+{
+    group(QStringLiteral("Goal · 储蓄目标规则"));
+    GoalManager m;
+    const QDate today(2026, 11, 18);
+
+    // ---- 业务校验 ----
+    SavingsGoal bad;
+    bad.name = QStringLiteral("   ");
+    bad.target = 100.0;
+    bad.created = today;
+    bad.deadline = today.addDays(30);
+    checkEq(m.add(bad), 0, QStringLiteral("空白名称被拒绝"));
+
+    bad.name = QStringLiteral("目标");
+    bad.target = 0.0;
+    checkEq(m.add(bad), 0, QStringLiteral("目标金额 <= 0 被拒绝"));
+
+    bad.target = 100.0;
+    bad.deadline = today.addDays(-1);
+    checkEq(m.add(bad), 0, QStringLiteral("截止日期早于创建日期被拒绝"));
+
+    SavingsGoal g;
+    g.name = QStringLiteral("旅行基金");
+    g.target = 1000.0;
+    g.created = today;
+    g.deadline = today.addDays(60);
+    const int id = m.add(g);
+    check(id > 0, QStringLiteral("合法目标添加成功"));
+    checkEq(m.add(g), 0, QStringLiteral("同名目标被拒绝"));
+
+    // ---- 存入 / 取出：封顶规则 ----
+    checkEq(m.contribute(id, 300.0), 300.0, QStringLiteral("存入 300"));
+    checkEq(m.contribute(id, 5000.0), 700.0, QStringLiteral("存入封顶到目标金额"));
+    checkEq(m.find(id)->saved, 1000.0, QStringLiteral("已存 = 目标"));
+    checkEq(m.contribute(id, 10.0), 0.0, QStringLiteral("已达成后存入返回 0"));
+    checkEq(m.withdraw(id, 100.0), 100.0, QStringLiteral("取出 100"));
+    checkEq(m.find(id)->saved, 900.0, QStringLiteral("取出后已存 900"));
+    checkEq(m.withdraw(id, 5000.0), 900.0, QStringLiteral("取出封顶到已存"));
+    checkEq(m.withdraw(id, 10.0), 0.0, QStringLiteral("已存为 0 时取出返回 0"));
+    checkEq(m.contribute(id, 0.0), 0.0, QStringLiteral("非正金额被拒绝"));
+
+    // ---- 进度与状态 ----
+    m.contribute(id, 300.0);
+    GoalProgress p = m.evaluate(*m.find(id), today, 0.0);
+    checkEq(p.ratio, 0.3, QStringLiteral("进度 30%"));
+    checkEq(p.remaining, 700.0, QStringLiteral("还差 700"));
+    checkEq(p.daysLeft, 60, QStringLiteral("还剩 60 天"));
+    check(p.status == GoalStatus::OnTrack, QStringLiteral("无结余能力时按期限分级为进行中"));
+    check(p.canProject && p.projectedDate == today.addDays(3),
+          QStringLiteral("按 300/天 的节奏外推 3 天后达成"));
+
+    p = m.evaluate(*m.find(id), today, 300.0);
+    check(p.status == GoalStatus::Behind, QStringLiteral("每月所需超过月结余能力 → 需加把劲"));
+    p = m.evaluate(*m.find(id), today, 400.0);
+    check(p.status == GoalStatus::OnTrack, QStringLiteral("月结余能力足够时保持进行中"));
+
+    m.contribute(id, 700.0);
+    p = m.evaluate(*m.find(id), today, 300.0);
+    check(p.status == GoalStatus::Done, QStringLiteral("存满后已达成"));
+    checkEq(p.ratio, 1.0, QStringLiteral("达成时进度 100%"));
+    checkEq(p.remaining, 0.0, QStringLiteral("达成时还差 0"));
+
+    // ---- 逾期与停用 ----
+    SavingsGoal g2;
+    g2.name = QStringLiteral("应急金");
+    g2.target = 500.0;
+    g2.saved = 100.0;
+    g2.created = today.addDays(-30);
+    g2.deadline = today.addDays(-5);
+    const int id2 = m.add(g2);
+    check(id2 > 0, QStringLiteral("逾期目标可添加"));
+    p = m.evaluate(*m.find(id2), today, 0.0);
+    check(p.status == GoalStatus::Overdue, QStringLiteral("过了截止日期仍未存够 → 已逾期"));
+    checkEq(p.daysLeft, -5, QStringLiteral("逾期 5 天"));
+
+    SavingsGoal g3 = *m.find(id2);
+    g3.enabled = false;
+    check(m.update(g3), QStringLiteral("停用更新成功"));
+    p = m.evaluate(*m.find(id2), today, 0.0);
+    check(p.status == GoalStatus::Paused, QStringLiteral("停用 → 已停用"));
+
+    // ---- 汇总只算启用目标 ----
+    const GoalManager::Summary sum = m.summarize(today, 0.0);
+    checkEq(sum.total, 2, QStringLiteral("总数 2（含停用）"));
+    checkEq(sum.done, 1, QStringLiteral("达成 1"));
+    checkEq(sum.active + sum.behind + sum.overdue, 0, QStringLiteral("停用不参与状态计数"));
+    checkEq(sum.totalTarget, 1000.0, QStringLiteral("停用目标不计入目标总额"));
+    checkEq(sum.totalSaved, 1000.0, QStringLiteral("停用目标不计入已存总额"));
+
+    // ---- 排序：需加把劲在前、停用在最后；无存入记录无法外推 ----
+    SavingsGoal g4;
+    g4.name = QStringLiteral("笔记本");
+    g4.target = 1500.0;
+    g4.created = today;
+    g4.deadline = today.addDays(90);
+    check(m.add(g4) > 0, QStringLiteral("笔记本目标添加成功"));
+    const auto all = m.evaluateAll(today, 300.0);
+    checkEq(all.size(), 3, QStringLiteral("evaluateAll 返回全部 3 条"));
+    check(all.first().goal.name == QStringLiteral("笔记本") && all.first().status == GoalStatus::Behind,
+          QStringLiteral("排序：需加把劲排最前"));
+    check(all.last().status == GoalStatus::Paused, QStringLiteral("排序：停用排最后"));
+    check(!all.first().canProject, QStringLiteral("没有存入记录时无法外推"));
+
+    // ---- JSON 往返 ----
+    GoalManager restored;
+    restored.fromJson(m.toJson());
+    checkEq(restored.count(), 3, QStringLiteral("往返后条数一致"));
+    const SavingsGoal *rg = restored.find(id);
+    check(rg != nullptr, QStringLiteral("往返后能按 id 找到"));
+    checkEq(rg->saved, 1000.0, QStringLiteral("往返后已存一致"));
+    check(rg->deadline == today.addDays(60), QStringLiteral("往返后截止日期一致"));
+    check(rg->enabled, QStringLiteral("往返后启用状态一致"));
+    check(restored.remove(id), QStringLiteral("删除成功"));
+    checkEq(restored.count(), 2, QStringLiteral("删除后条数"));
+    check(restored.find(id) == nullptr, QStringLiteral("删除后查不到"));
+
+    // ---- 坏数据容错：损坏条目被跳过而不是整份作废 ----
+    QJsonArray arr;
+    QJsonObject okObj;
+    okObj[QStringLiteral("id")] = 7;
+    okObj[QStringLiteral("name")] = QStringLiteral("合法");
+    okObj[QStringLiteral("target")] = 10.0;
+    okObj[QStringLiteral("saved")] = 5.0;
+    okObj[QStringLiteral("deadline")] = QStringLiteral("2026-12-31");
+    okObj[QStringLiteral("created")] = QStringLiteral("2026-11-01");
+    okObj[QStringLiteral("enabled")] = true;
+    QJsonObject badObj;
+    badObj[QStringLiteral("id")] = 8;
+    badObj[QStringLiteral("name")] = QString();
+    badObj[QStringLiteral("target")] = 10.0;
+    arr.append(okObj);
+    arr.append(badObj);
+    QJsonObject root;
+    root[QStringLiteral("goals")] = arr;
+    GoalManager tolerant;
+    tolerant.fromJson(root);
+    checkEq(tolerant.count(), 1, QStringLiteral("损坏条目被跳过"));
+    SavingsGoal extra;
+    extra.name = QStringLiteral("新目标");
+    extra.target = 100.0;
+    extra.created = today;
+    extra.deadline = today.addDays(10);
+    checkEq(tolerant.add(extra), 8, QStringLiteral("加载后 nextId 从最大 id 之后继续"));
+}
+
+// ---------------------------------------------------------------------------
+// 6. 年度报告：ReportService 聚合口径（v3.0）
+// ---------------------------------------------------------------------------
+void testReport()
+{
+    group(QStringLiteral("Report · 年度报告"));
+    Store *s = Store::instance();
+    s->clearTransactions();
+    const int bank = s->accounts().at(0).id;
+    const int wallet = s->accounts().at(1).id;
+
+    // 2026：收入 6000（1 月）+ 1000（3 月）；支出 700（1 月）+ 300 + 200（3 月）；转账 400（3 月）
+    // 分类 id 从当前 Store 里取（示例数据的分类 id 不是固定的 1、2）。
+    const QList<Category> expenseCats = s->categoriesOf(TxType::Expense);
+    check(expenseCats.size() >= 2, QStringLiteral("测试数据里有至少两个支出分类"));
+    const int cat1 = expenseCats.at(0).id;
+    const int cat2 = expenseCats.at(1).id;
+
+    s->addTransaction(makeTx(TxType::Income, 6000.0, QDate(2026, 1, 10), bank, 10));
+    s->addTransaction(makeTx(TxType::Income, 1000.0, QDate(2026, 3, 5), bank, 10));
+    s->addTransaction(makeTx(TxType::Expense, 700.0, QDate(2026, 1, 10), bank, cat1, 0,
+                             QStringLiteral("房租")));
+    s->addTransaction(makeTx(TxType::Expense, 300.0, QDate(2026, 3, 5), bank, cat2));
+    s->addTransaction(makeTx(TxType::Expense, 200.0, QDate(2026, 3, 5), bank, cat2));
+    s->addTransaction(makeTx(TxType::Transfer, 400.0, QDate(2026, 3, 6), bank, 0, wallet));
+    // 2025：收入 5000；支出 1000
+    s->addTransaction(makeTx(TxType::Income, 5000.0, QDate(2025, 6, 1), bank, 10));
+    s->addTransaction(makeTx(TxType::Expense, 1000.0, QDate(2025, 6, 1), bank, cat1));
+
+    const QDate today(2026, 11, 18);
+    const YearReport r = ReportService::build(*s, 2026, today);
+    checkEq(r.year, 2026, QStringLiteral("年份"));
+    checkEq(r.income, 7000.0, QStringLiteral("全年收入"));
+    checkEq(r.expense, 1200.0, QStringLiteral("全年支出（转账不计）"));
+    checkEq(r.net, 5800.0, QStringLiteral("净结余"));
+    checkEq(r.savingsRate, 5800.0 / 7000.0, QStringLiteral("储蓄率"));
+    checkEq(r.prevIncome, 5000.0, QStringLiteral("去年收入"));
+    checkEq(r.prevExpense, 1000.0, QStringLiteral("去年支出"));
+    checkEq(r.incomeYoY, 0.4, QStringLiteral("收入同比 +40%"));
+    checkEq(r.expenseYoY, 0.2, QStringLiteral("支出同比 +20%"));
+    checkEq(r.txCount, 6, QStringLiteral("今年交易 6 笔（含转账）"));
+    checkEq(r.expenseCount, 3, QStringLiteral("支出 3 笔"));
+    checkEq(r.incomeCount, 2, QStringLiteral("收入 2 笔"));
+    checkEq(r.daysElapsed, 322, QStringLiteral("今年已过 322 天"));
+    checkEq(r.avgDailyExpense, 1200.0 / 322.0, QStringLiteral("日均支出"));
+    checkEq(r.noSpendDays, 320, QStringLiteral("无支出天数 320"));
+    checkEq(r.biggestExpense, 700.0, QStringLiteral("最大单笔支出"));
+    check(r.biggestExpenseNote == QStringLiteral("房租"), QStringLiteral("最大单笔支出备注"));
+    checkEq(r.biggestIncome, 6000.0, QStringLiteral("最大单笔收入"));
+    checkEq(r.bestMonth, 1, QStringLiteral("最好月份 1 月"));
+    checkEq(r.bestMonthNet, 5300.0, QStringLiteral("1 月净结余"));
+    checkEq(r.worstMonth, 3, QStringLiteral("最差月份 3 月"));
+    checkEq(r.worstMonthNet, 500.0, QStringLiteral("3 月净结余"));
+    checkEq(r.months.size(), 12, QStringLiteral("12 个月趋势"));
+    checkEq(r.months[0].income, 6000.0, QStringLiteral("1 月收入"));
+    checkEq(r.months[2].expense, 500.0, QStringLiteral("3 月支出"));
+    checkEq(r.topCategories.size(), 2, QStringLiteral("支出分类 2 个"));
+    checkEq(r.topCategories.first().categoryId, cat1, QStringLiteral("最大分类是房租所在分类"));
+    checkEq(r.topCategories.first().amount, 700.0, QStringLiteral("最大分类金额"));
+    checkEq(r.topCategories.first().share, 700.0 / 1200.0, QStringLiteral("最大分类占比"));
+    check(!r.insights.isEmpty(), QStringLiteral("生成了洞察句子"));
+    check(r.insights.join(QString()).contains(QStringLiteral("储蓄率")),
+          QStringLiteral("洞察包含储蓄率"));
+
+    // 过去年份：整年口径
+    const YearReport p25 = ReportService::build(*s, 2025, today);
+    checkEq(p25.daysElapsed, 365, QStringLiteral("过去年份按整年 365 天"));
+    checkEq(p25.noSpendDays, 364, QStringLiteral("2025 年无支出 364 天"));
+    checkEq(p25.income, 5000.0, QStringLiteral("2025 收入"));
+    checkEq(p25.expense, 1000.0, QStringLiteral("2025 支出"));
+    checkEq(p25.bestMonth, 6, QStringLiteral("2025 最好月份 6 月"));
+    checkEq(p25.bestMonthNet, 4000.0, QStringLiteral("2025 年 6 月净结余"));
+
+    // 未来年份：0 天
+    const YearReport f27 = ReportService::build(*s, 2027, today);
+    checkEq(f27.daysElapsed, 0, QStringLiteral("未来年份已过天数为 0"));
+    checkEq(f27.avgDailyExpense, 0.0, QStringLiteral("未来年份日均 0"));
+    checkEq(f27.income, 0.0, QStringLiteral("未来年份收入 0"));
+    checkEq(f27.txCount, 0, QStringLiteral("未来年份交易 0"));
+    check(f27.insights.join(QString()).contains(QStringLiteral("还没有")),
+          QStringLiteral("未来年份洞察提示没有记录"));
+}
+
+// ---------------------------------------------------------------------------
+// 7. 货币换算：USD 基准 ↔ 显示货币
 // ---------------------------------------------------------------------------
 void testCurrency()
 {
@@ -439,12 +695,13 @@ int main(int argc, char *argv[])
     QCoreApplication::setApplicationName(QStringLiteral("LedgerDeskTests"));
     QCoreApplication app(argc, argv);
 
-    out << "LedgerDesk 单元测试（v2.0）\n";
+    out << "LedgerDesk 单元测试（v3.0）\n";
     out << "数据目录: " << Store::instance()->dataPath() << "\n";
     out.flush();
 
     const std::function<void()> suites[] = {
-        testStoreBalance, testStoreAggregates, testBudgetRules, testExport, testCurrency,
+        testStoreBalance, testStoreAggregates, testBudgetRules, testExport, testGoalRules,
+        testReport, testCurrency,
     };
     for (const auto &fn : suites)
         fn();

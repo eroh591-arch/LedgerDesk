@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(LedgerDesk VERSION 2.0.0 LANGUAGES CXX)
+project(LedgerDesk VERSION 3.0.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -9,19 +9,23 @@ find_package(Qt6 6.5 REQUIRED COMPONENTS Widgets)
 
 # src\ 按依赖层次分四层：
 #   src\          入口
-#   src\core\     无 UI 依赖的底层（主题、图标、数据模型、预算、导出）
+#   src\core\     无 UI 依赖的底层（主题、图标、数据模型、预算、目标、报告、导出）
 #   src\widgets\  通用控件与对话框
 #   src\pages\    页面与主窗口
 set(LEDGERDESK_HEADERS
     src/core/Theme.h
     src/core/Icons.h
     src/core/Budget.h
+    src/core/Goal.h
+    src/core/Report.h
     src/core/Model.h
     src/core/Export.h
     src/widgets/Widgets.h
     src/widgets/Dialogs.h
     src/pages/DashboardPage.h
     src/pages/BudgetPage.h
+    src/pages/GoalsPage.h
+    src/pages/ReportPage.h
     src/pages/Pages.h
     src/pages/MainWindow.h
 )
@@ -31,6 +35,8 @@ set(LEDGERDESK_CORE_SOURCES
     src/core/Theme.cpp
     src/core/Icons.cpp
     src/core/Budget.cpp
+    src/core/Goal.cpp
+    src/core/Report.cpp
     src/core/Model.cpp
     src/core/Export.cpp
 )
@@ -42,6 +48,8 @@ set(LEDGERDESK_SOURCES
     src/widgets/Dialogs.cpp
     src/pages/DashboardPage.cpp
     src/pages/BudgetPage.cpp
+    src/pages/GoalsPage.cpp
+    src/pages/ReportPage.cpp
     src/pages/Pages.cpp
     src/pages/MainWindow.cpp
 )

@@ -54,6 +54,7 @@ QString chineseMonth(int month)
 Store::Store(QObject *parent) : QObject(parent)
 {
     budgetManager_.load();  // v2.0：预算独立存 budgets.json，账本加载前先就位
+    goalManager_.load();    // v3.0：储蓄目标独立存 goals.json
     currencies_ = {
         {QStringLiteral("USD"), QStringLiteral("美元"), QStringLiteral("$"), 1.0},
         {QStringLiteral("CNY"), QStringLiteral("人民币"), QStringLiteral("¥"), 7.12},
@@ -521,6 +522,20 @@ double Store::sumForAccount(int accountId, TxType type, const DateRange &range) 
     return v;
 }
 
+double Store::averageMonthlyNet(int months) const
+{
+    if (months <= 0)
+        return 0.0;
+    const QDate today = QDate::currentDate();
+    double total = 0.0;
+    // monthRange(today, i) 取的是「今天所在月份往前 i 个自然月」，即最近 months 个完整月份。
+    for (int i = 1; i <= months; ++i) {
+        const DateRange r = monthRange(today, i);
+        total += sum(TxType::Income, r) - sum(TxType::Expense, r);
+    }
+    return total / months;
+}
+
 QVector<MonthStat> Store::lastMonths(int count) const
 {
     QVector<MonthStat> out;
@@ -865,6 +880,12 @@ bool Store::load()
         budgetManager_.save();
     }
 
+    // v3.0 升级路径：同理，预算之后目标文件还没有（v2.0 升上来）时铺一组示例目标。
+    if (goalManager_.count() == 0 && !QFile::exists(goalManager_.dataPath())) {
+        goalManager_.seedDemo();
+        goalManager_.save();
+    }
+
     touchIds();
     return true;
 }
@@ -1060,6 +1081,8 @@ void Store::seedDemo()
     Theme::resetBgColor();
     budgetManager_.seedDemo();
     budgetManager_.save();
+    goalManager_.seedDemo();
+    goalManager_.save();
     touchIds();
     save();
     emit changed();
@@ -1091,4 +1114,52 @@ void Store::removeBudget(int id)
     budgetManager_.remove(id);
     budgetManager_.save();
     emit changed();
+}
+
+// ---- 储蓄目标编排（v3.0）：业务校验在 GoalManager，这里只负责持久化与广播 ----
+
+int Store::addGoal(SavingsGoal g)
+{
+    const int id = goalManager_.add(g);
+    if (id > 0) {
+        goalManager_.save();
+        emit changed();
+    }
+    return id;
+}
+
+bool Store::updateGoal(const SavingsGoal &g)
+{
+    if (!goalManager_.update(g))
+        return false;
+    goalManager_.save();
+    emit changed();
+    return true;
+}
+
+void Store::removeGoal(int id)
+{
+    goalManager_.remove(id);
+    goalManager_.save();
+    emit changed();
+}
+
+double Store::contributeGoal(int id, double amount)
+{
+    const double applied = goalManager_.contribute(id, amount);
+    if (applied > 0.0) {
+        goalManager_.save();
+        emit changed();
+    }
+    return applied;
+}
+
+double Store::withdrawGoal(int id, double amount)
+{
+    const double applied = goalManager_.withdraw(id, amount);
+    if (applied > 0.0) {
+        goalManager_.save();
+        emit changed();
+    }
+    return applied;
 }

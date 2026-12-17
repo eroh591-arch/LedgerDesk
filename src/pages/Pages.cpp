@@ -268,10 +268,13 @@ TransactionsPage::TransactionsPage(QWidget *parent) : QWidget(parent)
     actions->setSpacing(10);
     auto *csvBtn = makeOutlineButton(QStringLiteral("导出 CSV"), Icons::Kind::Folder);
     auto *jsonBtn = makeOutlineButton(QStringLiteral("导出 JSON"), Icons::Kind::Folder);
+    auto *htmlBtn = makeOutlineButton(QStringLiteral("导出 HTML"), Icons::Kind::Folder);
     connect(csvBtn, &QPushButton::clicked, this, &TransactionsPage::exportCsv);
     connect(jsonBtn, &QPushButton::clicked, this, &TransactionsPage::exportJson);
+    connect(htmlBtn, &QPushButton::clicked, this, &TransactionsPage::exportHtml);
     actions->addWidget(csvBtn);
     actions->addWidget(jsonBtn);
+    actions->addWidget(htmlBtn);
     actions->addWidget(add);
     auto *actionWrap = new QWidget;
     actionWrap->setLayout(actions);
@@ -585,6 +588,13 @@ void TransactionsPage::exportCsv()
 void TransactionsPage::exportJson()
 {
     JsonExporter exporter(currentExportFilter());
+    runExport(exporter);
+}
+
+void TransactionsPage::exportHtml()
+{
+    // v3.0：继承体系里再加一个派生类，导出流程本身一行未改。
+    HtmlExporter exporter(currentExportFilter());
     runExport(exporter);
 }
 
@@ -1641,7 +1651,7 @@ AboutPage::AboutPage(QWidget *parent) : QWidget(parent)
     auto *titles = new QVBoxLayout;
     titles->setSpacing(4);
     titles->addWidget(makeLabel(QStringLiteral("LedgerDesk"), 22, Theme::Text, QFont::Bold));
-    titles->addWidget(makeLabel(QStringLiteral("版本 2.0.0 · Qt 6.9.3 / C++17"), 12, Theme::TextDim));
+    titles->addWidget(makeLabel(QStringLiteral("版本 3.0.0 · Qt 6.9.3 / C++17"), 12, Theme::TextDim));
     brand->addLayout(titles);
     brand->addStretch();
     card->body()->addLayout(brand);
@@ -1653,6 +1663,8 @@ AboutPage::AboutPage(QWidget *parent) : QWidget(parent)
         QStringLiteral("统计分析：分类占比环形图、分类排行与 12 个月收支柱状图。"),
         QStringLiteral("预算管理（2.0 新增）：给总支出或分类设月度限额，进度条实时跟踪，达到阈值预警、超支标红，并按当前节奏预测月末支出。"),
         QStringLiteral("数据导出（2.0 新增）：把当前筛选结果导出为 CSV 表格（Excel 直接打开）或 JSON 快照（含汇总统计），两种格式共用同一套导出骨架。"),
+        QStringLiteral("储蓄目标（3.0 新增）：为旅行、换电脑等目标定金额与期限，存入 / 取出实时更新进度，按当前节奏预测达成日期，并按状态分级提醒。"),
+        QStringLiteral("年度报告（3.0 新增）：一页看懂全年收支、储蓄率、同比、12 个月趋势与分类 Top 5，自动生成洞察句子，并可一键导出 HTML 报表。"),
         QStringLiteral("基础数据：账户、分类、标签、模板与定时交易全部可增删改。"),
         QStringLiteral("汇率数据：金额以美元为基准存储，默认按人民币显示，也可切换欧元、日元、英镑与港币。"),
         QStringLiteral("设置：12 种背景色调一键切换（按钮、图标与图表线条会跟着换色，可随时恢复默认），并能一键清空全部交易流水。"),
